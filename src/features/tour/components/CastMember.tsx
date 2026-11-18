@@ -4,6 +4,7 @@ import { memo, useEffect } from "react";
 import Image from "next/image";
 import { AnimatePresence, m, useAnimationControls } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { stageClipFor } from "../clips";
 import { stageImageFor, type CastPose } from "../script";
 import { CAST, type CastBox } from "../stage";
 import {
@@ -19,6 +20,7 @@ import {
   TALKING,
   type CastRole,
 } from "../castMotion";
+import { StageClip } from "./StageClip";
 
 interface CastMemberProps {
   pose: CastPose;
@@ -50,6 +52,8 @@ export const CastMember = memo(function CastMember({
   const left = CAST[speaker].side === "left";
   const reaction = useAnimationControls();
   const src = stageImageFor(pose);
+  // The clip is the idle performance; reduced motion keeps the still.
+  const clip = reducedMotion ? null : stageClipFor(pose);
 
   useEffect(() => {
     if (role === "speaking" && !reducedMotion) void reaction.start(reactionFor(pose));
@@ -81,7 +85,7 @@ export const CastMember = memo(function CastMember({
         animate={{ ...ROLE[role], width: box.width, height: box.height }}
         transition={ROLE_TRANSITION}
       >
-        <m.div className="size-full" animate={reducedMotion ? undefined : talking ? TALKING[speaker] : IDLE[speaker]}>
+        <m.div className="size-full" animate={reducedMotion || clip ? undefined : talking ? TALKING[speaker] : IDLE[speaker]}>
           <m.div className="relative size-full origin-bottom" animate={reaction}>
             {/* Each character's one light source (MASCOTS.md): Kix's gloves
                 light the floor; Nyra's eyes glow from the dark. */}
@@ -113,6 +117,7 @@ export const CastMember = memo(function CastMember({
                     draggable={false}
                     className="select-none object-cover object-bottom"
                   />
+                  {clip && <StageClip clip={clip} />}
                 </m.div>
               </AnimatePresence>
             </div>

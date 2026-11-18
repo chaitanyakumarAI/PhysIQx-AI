@@ -1,0 +1,37 @@
+import type { CastPose } from "./script";
+
+/**
+ * Tour video clips (docs/ANIMATION_PROMPTS.md). A pose listed here plays
+ * its clip over the still; every other pose keeps the still, so clips can
+ * land one at a time. The still stays underneath as the poster: it paints
+ * first, covers a failed load, and is all that shows with reduced motion.
+ *
+ * Files: public/mascots/stage/clips/<speaker>-<expression>.{webm,mp4},
+ * 540x720 to match the stage cuts exactly
+ * (scripts/encode_mascot_clips.mjs writes both).
+ */
+
+export interface ClipSpec {
+  /** Idle loops repeat; one-off gestures (Nyra's nod) hold their last frame. */
+  loop: boolean;
+}
+
+export const TOUR_CLIPS: Partial<Record<`${CastPose["speaker"]}-${string}`, ClipSpec>> = {
+  // Add an entry as each encoded clip lands, e.g.:
+  // "kix-joy": { loop: true },
+  // "nyra-nod": { loop: false },
+};
+
+export interface ClipSources {
+  webm: string;
+  mp4: string;
+  loop: boolean;
+}
+
+export function stageClipFor(pose: CastPose): ClipSources | null {
+  const name = `${pose.speaker}-${pose.expression}` as const;
+  const spec = TOUR_CLIPS[name];
+  if (!spec) return null;
+  const base = `/mascots/stage/clips/${name}`;
+  return { webm: `${base}.webm`, mp4: `${base}.mp4`, loop: spec.loop };
+}

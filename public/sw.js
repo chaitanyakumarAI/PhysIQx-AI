@@ -18,7 +18,7 @@ const PRECACHE_ASSETS = [
 
 // Files that only change when their name does (or almost never): safe to
 // serve from cache and refresh in the background.
-const STATIC_FILE = /\.(?:png|jpe?g|webp|gif|svg|ico|woff2?|mp3|wav|webm|mp4)$/i;
+const STATIC_FILE = /\.(?:png|jpe?g|webp|gif|svg|ico|woff2?|mp3|wav)$/i;
 
 // Install: pre-cache critical app shell
 self.addEventListener("install", (event) => {
@@ -85,6 +85,12 @@ self.addEventListener("fetch", (event) => {
 
   // Only same-origin GETs. Supabase and other origins go straight through.
   if (request.method !== "GET" || url.origin !== self.location.origin) {
+    return;
+  }
+
+  // Video and audio players ask for byte ranges; a cached 200 answering a
+  // Range request makes Safari refuse to play. Let the browser handle them.
+  if (request.headers.has("range") || /\.(?:mp4|webm)$/i.test(url.pathname)) {
     return;
   }
 
