@@ -146,6 +146,16 @@ async function sendMedia(media: MediaRecord): Promise<SyncWriteResult> {
   return saveMediaRecord(media);
 }
 
+/**
+ * Drops everything waiting to upload for `account` (null = a guest) and
+ * for guests. Only for erased data: a deleted account's queued changes have
+ * nowhere to go, and leaving them would hand them to whoever signs in
+ * next. Other accounts' waiting changes on a shared device are left alone.
+ */
+export function discardOutboxFor(account: string | null): void {
+  saveOutbox(loadOutbox().filter((entry) => !belongsTo(entry, account)));
+}
+
 /** Images still waiting to upload: kept when local data is cleared or pruned. */
 export function pendingMediaIds(): Set<string> {
   return new Set(loadOutbox().filter((entry) => entry.job.kind === "media").map((entry) => entry.job.id));

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { MEDIA_BUCKET } from "@/features/profile/lib/mediaRecord";
 import { createClient } from "@/lib/supabase/client";
 import { useCardioStore } from "@/store/cardioStore";
 import { downloadMedia } from "@/lib/media/cloudMedia";
@@ -27,6 +28,7 @@ import {
 import { mergeMedia } from "./restoreMedia";
 import {
   deviceOwner,
+  discardOutboxFor,
   pendingMediaIds,
   pendingUploadsFor,
   setDeviceOwner,
@@ -336,6 +338,57 @@ export async function signOutAndClear(): Promise<void> {
   await createClient().auth.signOut();
   await clearLocalData();
   setDeviceOwner(null);
+}
+
+export type EraseResult = { ok: true } | { ok: false; error: string };
+
+/** Storage pages to walk before giving up (100 files each). */
+const MAX_MEDIA_PAGES = 50;
+
+/**
+ * Profile › Privacy › Delete account: photos out of Storage first (SQL
+ * can't delete Storage files), then the account — every table cascades
+ * from it (migration 010) — then everything on this device. Nothing local
+ * is touched until the cloud delete succeeded, so a failure leaves the
+ * athlete exactly where they were.
+ */
+export async function deleteAccountAndClear(): Promise<EraseResult> {
+  if (typeof navigator !== "undefined" && !navigator.onLine) {
+    return { ok: false, error: "You're offline. Connect to the internet to delete your account." };
+  }
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "You're not signed in. Sign in again, then retry." };
+
+  const bucket = supabase.storage.from(MEDIA_BUCKET);
+  for (let page = 0; page < MAX_MEDIA_PAGES; page++) {
+    const { data: files, error } = await bucket.list(user.id, { limit: 100 });
+    if (error) return { ok: false, error: "Couldn't remove your photos. Nothing was deleted — try again." };
+    if (!files || files.length === 0) break;
+    const { error: removeError } = await bucket.remove(files.map((file) => `${user.id}/${file.name}`));
+    if (removeError) {
+      return { ok: false, error: "Couldn't remove your photos. Nothing else was deleted — try again." };
+    }
+  }
+
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) return { ok: false, error: "Couldn't delete your account. Try again in a moment." };
+
+  // The account no longer exists: its queued uploads go, then the device.
+  discardOutboxFor(user.id);
+  await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+  await clearLocalData();
+  setDeviceOwner(null);
+  return { ok: true };
+}
+
+/** Guests: erase everything this device holds (there's no cloud copy). */
+export async function eraseGuestData(): Promise<EraseResult> {
+  discardOutboxFor(null);
+  await clearLocalData();
+  return { ok: true };
 }
 
 // --- Triggers ------------------------------------------------------------------
