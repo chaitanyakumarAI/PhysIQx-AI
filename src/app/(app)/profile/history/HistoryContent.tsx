@@ -46,7 +46,7 @@ export function HistoryContent() {
         <div>
           <h1 className="font-display text-2xl font-bold">Workout History</h1>
           <p className="text-xs text-foreground-secondary">
-            {totalWorkouts} sessions logged to your training ledger
+            {totalWorkouts} {totalWorkouts === 1 ? "session" : "sessions"} logged to your training ledger
           </p>
         </div>
       </div>

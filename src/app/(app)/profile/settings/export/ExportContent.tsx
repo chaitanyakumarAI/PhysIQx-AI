@@ -179,7 +179,7 @@ export function ExportContent() {
 
     setDownloadState({
       format: "csv",
-      successMessage: `physiqx-workouts-${timestamp}.csv downloaded successfully (${allSessions.length} sessions).`,
+      successMessage: `physiqx-workouts-${timestamp}.csv downloaded successfully (${allSessions.length} ${allSessions.length === 1 ? "session" : "sessions"}).`,
     });
   }
 
