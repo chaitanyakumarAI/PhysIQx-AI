@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { reportError } from "@/lib/errorReporting";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { PageContainer } from "@/components/layout/PageContainer";
 
@@ -12,9 +13,7 @@ export default function HomeError({
   reset: () => void;
 }) {
   useEffect(() => {
-    // No telemetry service exists yet in this phase — this is the seam
-    // where one gets wired in later.
-    console.error(error);
+    reportError(error, "boundary:home");
   }, [error]);
 
   return (

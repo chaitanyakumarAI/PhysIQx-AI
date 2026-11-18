@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { startCrashListeners } from "@/lib/errorReporting";
 import { startBackgroundPull } from "@/lib/sync/pullClient";
 import { startBackgroundSync } from "@/lib/sync/syncClient";
 
@@ -14,6 +15,8 @@ export function ServiceWorkerRegister() {
     //    and, when signed in, restore what other devices recorded.
     const cleanupSync = startBackgroundSync();
     const cleanupPull = startBackgroundPull();
+    // Beta crash log: uncaught errors no error screen sees.
+    const cleanupCrashes = startCrashListeners();
 
     // 2. Register Service Worker in production
     if (
@@ -43,6 +46,7 @@ export function ServiceWorkerRegister() {
     return () => {
       cleanupSync();
       cleanupPull();
+      cleanupCrashes();
     };
   }, []);
 
