@@ -16,7 +16,8 @@ export type SettingsIconId =
   | "camera"
   | "activity"
   | "log-out"
-  | "cloud";
+  | "cloud"
+  | "message";
 
 export interface SettingsItem {
   id: string;
@@ -26,4 +27,6 @@ export interface SettingsItem {
   href: string;
   /** When true, renders with brand accent styling to draw attention (e.g. tour replay). */
   accent?: boolean;
+  /** Opens outside the app in a new tab (e.g. the beta feedback form). */
+  external?: boolean;
 }

@@ -42,6 +42,8 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico",
   },
   manifest: "/manifest.json",
+  // Invite-only beta: keep it out of search results until the public launch.
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

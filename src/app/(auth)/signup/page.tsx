@@ -16,6 +16,17 @@ export default function SignupPage() {
       </div>
 
       <SignupForm />
+      <p className="text-center text-xs text-foreground-secondary">
+        By creating an account you agree to the{" "}
+        <Link href="/terms" className="font-semibold text-foreground hover:text-brand">
+          Terms
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" className="font-semibold text-foreground hover:text-brand">
+          Privacy policy
+        </Link>
+        .
+      </p>
       <SocialLoginButtons />
 
       <div className="flex flex-col items-center gap-2">

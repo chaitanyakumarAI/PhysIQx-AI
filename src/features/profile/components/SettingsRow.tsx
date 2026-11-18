@@ -15,6 +15,7 @@ import {
   Sliders,
   Camera,
   Activity,
+  MessageSquare,
   type LucideIcon,
 } from "lucide-react";
 import { iconSize } from "@/constants/icons";
@@ -41,6 +42,7 @@ const settingsIcon: Record<SettingsIconId, LucideIcon> = {
   activity: Activity,
   "log-out": LogOut,
   cloud: Cloud,
+  message: MessageSquare,
 };
 
 export function SettingsRow({ item, className }: SettingsRowProps) {
@@ -50,9 +52,12 @@ export function SettingsRow({ item, className }: SettingsRowProps) {
   if (item.id === "logout") return <LogoutRow item={item} className={className} />;
   if (item.id === "sync") return <SyncRow item={item} className={className} />;
 
+  const external = item.external ? { target: "_blank", rel: "noopener noreferrer" } : {};
+
   return (
     <Link
       href={item.href}
+      {...external}
       className={cn(
         "flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60",
         item.accent && "text-brand",
