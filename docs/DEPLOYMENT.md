@@ -13,8 +13,16 @@ owner's (accounts, DNS, dashboards). Check current prices on each site.*
   users immediately; offline still works.
 - Dependencies patched within current majors (Next 15.5.29). Known leftover:
   Next 15's bundled PostCSS advisory (build-time only), cleared by Next 16.
-- Supabase: migrations 001–008 applied, RLS cross-account check passed, sync
+- Supabase: migrations 001–009 applied, RLS cross-account check passed, sync
   restore verified on a fresh browser.
+- Beta readiness (2026-11-19): privacy policy (`/privacy`) and terms
+  (`/terms`), linked from sign-up and Settings › Privacy; Delete account
+  (signed in) / Erase my data (guest) in Settings › Privacy; crash reports
+  to the Supabase `client_errors` table from every error screen and from
+  uncaught errors; app-wide crash screen (`global-error.tsx`); search
+  engines kept out (`noindex` + `robots.txt`); optional in-app feedback link.
+- Tour clip player ready (`src/features/tour/clips.ts`); clips themselves
+  are the owner's (docs/ANIMATION_PROMPTS.md).
 
 ## Closed beta first (owner decision 2026-11-07)
 
@@ -44,6 +52,27 @@ Resend part of 2 wait for the public launch; the rest still applies.
 5. **Run the smoke test** (section 6) yourself, then send testers the link.
    On a phone: open it in the browser → Share / menu → *Add to Home
    Screen* to install it like an app.
+
+## Beta launch — remaining owner steps (2026-11-19)
+
+1. **Run migration 010** (`supabase/migrations/010_delete_account_and_error_log.sql`)
+   in the SQL Editor. Without it, Delete account fails safely (nothing is
+   deleted) and crash reports are silently dropped.
+2. **Feedback link (optional):** Vercel → Project → Settings → Environment
+   Variables → add `NEXT_PUBLIC_FEEDBACK_URL` = your Google Form link
+   (Production), then redeploy. A "Send beta feedback" row appears in
+   Profile; without the variable the row stays hidden.
+3. **Read `/privacy` and `/terms`** and change anything that isn't true for
+   you (contact address, governing law, the under-18 rule). They describe
+   what the code does today but are not legal advice.
+4. **Mascot clips** — generate, hand over, Claude wires them (see
+   docs/ANIMATION_PROMPTS.md).
+5. **Push**, then run the smoke test (section 6), including:
+   - Delete account with a throwaway test account: it should land on the
+     welcome screen, and the user should be gone from Authentication →
+     Users with no rows left in `profiles`.
+   - Crash log: Table Editor → `client_errors` is where tester crashes
+     appear. Check it every few days during the beta.
 
 ## 1. A domain
 
@@ -115,9 +144,11 @@ With an email address that is **not** on your Supabase team:
 
 ## Open decisions (ask Claude to build when ready)
 
-- **Privacy policy and terms** — needed for a public launch, Google sign-in,
-  and India's DPDP Act (the app stores weight, body stats, photos).
-- **Delete account** — erase the account and its data from Settings (needs
-  one SQL migration, 009).
-- **Error monitoring** (e.g. Sentry, free tier).
+- **Privacy policy and terms** — done for the beta (2026-11-19). Get a
+  proper legal review before the public launch (India's DPDP Act: the app
+  stores weight, body stats and photos).
+- **Delete account** — done (migration 010).
+- **Error monitoring** — beta uses the `client_errors` table. Consider
+  Sentry (free tier, needs your account) at public launch for alerts and
+  grouping.
 - **Next 16 upgrade** — clears the last dependency advisory.
