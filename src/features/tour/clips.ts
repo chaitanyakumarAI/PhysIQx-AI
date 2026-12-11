@@ -17,9 +17,16 @@ export interface ClipSpec {
 }
 
 export const TOUR_CLIPS: Partial<Record<`${CastPose["speaker"]}-${string}`, ClipSpec>> = {
-  // Add an entry as each encoded clip lands, e.g.:
-  // "kix-joy": { loop: true },
-  // "nyra-nod": { loop: false },
+  // One entry per encoded clip in public/mascots/stage/clips/. Poses without
+  // one keep their still. One-shot clips (e.g. "nyra-nod") use loop: false.
+  "kix-default": { loop: true },
+  "kix-determined": { loop: true },
+  "kix-focus": { loop: true },
+  "kix-joy": { loop: true },
+  "kix-proud": { loop: true },
+  "kix-sheepish": { loop: true },
+  "kix-worried": { loop: true },
+  "nyra-stare": { loop: true },
 };
 
 export interface ClipSources {
