@@ -26,3 +26,6 @@ yarn-error.log*
 # Playwright
 /test-results/
 /playwright-report/
+
+# Mascot clip masters (large; web encodes live in public/mascots/stage/clips)
+/design/mascots/clips/
