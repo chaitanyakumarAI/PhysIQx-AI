@@ -93,11 +93,29 @@ def main() -> int:
     # Clip pixel (u, v) -> start-frame pixel ((u - x0) / s, (v - y0) / s).
     warp = np.float32([[1 / s, 0, -x0 / s], [0, 1 / s, -y0 / s]])
     ch, cw = first.shape[:2]
-    inner = np.zeros((ch, cw), np.float32)
+    # Where the clip lands in start-frame coordinates. Only sides it fails to
+    # reach get filled from the still (feathered); a side it covers (within a
+    # few px, closed by edge replication) stays pure clip, so moving gloves or
+    # ears never ghost against the static still.
+    left, top = -x0 / s, -y0 / s
+    right, bottom = left + cw / s, top + ch / s
+    tol = 4
+    gaps = {"left": left > tol, "top": top > tol, "right": right < sw - tol, "bottom": bottom < sh - tol}
+    print("  sides filled from the still:", [k for k, v in gaps.items() if v] or "none")
+    inner = np.ones((ch, cw), np.float32)
     edge = int(FEATHER * s)
-    inner[edge:-edge, edge:-edge] = 1
-    mask = cv2.warpAffine(inner, warp, (sw, sh))
-    mask = cv2.GaussianBlur(mask, (0, 0), FEATHER / 2)[..., None]
+    if gaps["left"]:
+        inner[:, :edge] = 0
+    if gaps["right"]:
+        inner[:, -edge:] = 0
+    if gaps["top"]:
+        inner[:edge, :] = 0
+    if gaps["bottom"]:
+        inner[-edge:, :] = 0
+    mask = cv2.warpAffine(inner, warp, (sw, sh), borderMode=cv2.BORDER_REPLICATE)
+    if any(gaps.values()):
+        mask = cv2.GaussianBlur(mask, (0, 0), FEATHER / 2)
+    mask = mask[..., None]
     base = still.astype(np.float32)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -111,7 +129,9 @@ def main() -> int:
     frames: list[np.ndarray] = []
     frame = first
     while ok and (limit is None or len(frames) < limit):
-        fitted = cv2.warpAffine(frame, warp, (sw, sh), flags=cv2.INTER_AREA).astype(np.float32)
+        fitted = cv2.warpAffine(
+            frame, warp, (sw, sh), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE
+        ).astype(np.float32)
         frames.append(fitted * mask + base * (1 - mask))
         ok, frame = cap.read()
 
