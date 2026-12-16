@@ -29,3 +29,8 @@ yarn-error.log*
 
 # Mascot clip masters (large; web encodes live in public/mascots/stage/clips)
 /design/mascots/clips/
+
+# Launch-intro working files: raw generations and earlier takes (large).
+# The final cut lives in design/launch/final.
+/design/launch/*
+!/design/launch/final/
