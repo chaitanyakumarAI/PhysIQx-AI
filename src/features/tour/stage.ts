@@ -39,11 +39,12 @@ export const CAST: Record<Speaker, CastLayout> = {
   nyra: { side: "right", heightScale: 0.8, lift: 0.16, bleed: 0.04 },
 };
 
+/** About 20% smaller than first shipped: the owner found the cast too big. */
 const SIZE = {
-  /** Pointing at the UI: the cast keeps to the bottom ~30%. */
-  dialogue: { share: 0.3, min: 170, max: 290 },
+  /** Pointing at the UI: the cast keeps to the bottom ~24%. */
+  dialogue: { share: 0.24, min: 150, max: 230 },
   /** Intro and finale: the cast takes centre stage. */
-  scene: { share: 0.4, min: 210, max: 380 },
+  scene: { share: 0.32, min: 175, max: 300 },
 };
 
 export interface Viewport {

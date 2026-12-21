@@ -74,6 +74,13 @@ How often each still is on screen (from `src/features/tour/script.ts`):
 **R5. `nyra-nod`** — Omni 1.2 Flash — `nyra-nod-916.png` as first and last frame (plays once)
 > Animate this exact image with a locked-off camera: no zoom, pan, crop or cut. The image is already 9:16; keep its framing exactly. Keep the flat near-black background, dark lighting, face and thin brow scar exactly as shown. The matte-black panther starts with the head slightly lowered and the eyes half closed. It slowly raises the head until the eyes meet the viewer, holds for a beat, then gives one slow, deliberate nod of approval, lowering the head again as the eyes ease half closed. Nothing else moves. The ears keep their exact shape. The green eye glow stays only in the eyes. The mouth stays closed. The last frame matches the first exactly. No text.
 
+**Nyra looked asleep (owner, 2026-12-21).** The prompts above asked for "one very slow blink", "the eyes narrow ... further" and "eyes half closed", and the clips delivered long eye closures. They were cut out with `scripts/resequence_clip.py`, with no new generations:
+- `nyra-stare`: `112-191,0-44 --loop-xfade 12`; the slow blink is gone.
+- `nyra-narrowed`: `140-191,0-27 --loop-xfade 12`; it keeps the squint but never shuts.
+- `nyra-nod`: `18-105,104-60`; it rises, nods, comes back up and holds with her eyes on the viewer.
+
+The untrimmed masters are in `design/mascots/clips/untrimmed/`. For any new Nyra prompt: no slow blinks, no closing eyes. Nonchalant is a steady, open-eyed look.
+
 **What worked (Flow, Veo 3.1 Lite, 10 credits/clip):** pad the start frame to
 9:16 first (`scripts/pad_start_frame_916.py`), give it as first and last
 frame, 9:16, 8 s, silent. Then `scripts/composite_mascot_clip.py <clip> <pose>`
