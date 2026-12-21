@@ -59,6 +59,7 @@ export async function getCompeteData(): Promise<CompeteData> {
     return {
       ...mockCompeteData,
       currentUserId: user.id,
+      signedIn: true,
       participation: {
         challengeId: mockCompeteData.challenge.id,
         progress,

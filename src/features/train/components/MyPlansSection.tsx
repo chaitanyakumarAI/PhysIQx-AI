@@ -1,17 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Pencil, Play, Plus } from "lucide-react";
+import { Check, Pencil, Play, Plus, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { IconButton } from "@/components/ui/IconButton";
 import { Section } from "@/components/layout/Section";
 import { iconSize } from "@/constants/icons";
 import { mockExercises } from "@/data/exercises";
+import { SharePlanSheet } from "@/features/friends/components/SharePlanSheet";
 import { buildPlanDayLaunch } from "@/lib/workoutPlan";
+import { useSyncState } from "@/lib/sync/pullClient";
 import { usePlansStore } from "@/store/plansStore";
 import { useSessionStore } from "@/store/sessionStore";
+import type { UserPlan } from "@/types/plan";
 
 /**
  * The user's own plans on Train: each day is directly startable. Starting
@@ -25,6 +29,9 @@ export function MyPlansSection() {
   const activePlanId = usePlansStore((state) => state.activePlanId);
   const setActivePlan = usePlansStore((state) => state.setActivePlan);
   const startSession = useSessionStore((state) => state.startSession);
+  // Sharing needs the friends circle, which needs an account.
+  const { account } = useSyncState();
+  const [sharing, setSharing] = useState<UserPlan | null>(null);
 
   return (
     <Section
@@ -70,13 +77,20 @@ export function MyPlansSection() {
                   </button>
                 )}
               </div>
-              <IconButton
-                label={`Edit ${plan.name}`}
-                variant="ghost"
-                onClick={() => router.push(`/train/plans/${plan.id}`)}
-              >
-                <Pencil size={iconSize.sm} aria-hidden />
-              </IconButton>
+              <div className="flex shrink-0 items-center">
+                {account && (
+                  <IconButton label={`Share ${plan.name} with friends`} variant="ghost" onClick={() => setSharing(plan)}>
+                    <Share2 size={iconSize.sm} aria-hidden />
+                  </IconButton>
+                )}
+                <IconButton
+                  label={`Edit ${plan.name}`}
+                  variant="ghost"
+                  onClick={() => router.push(`/train/plans/${plan.id}`)}
+                >
+                  <Pencil size={iconSize.sm} aria-hidden />
+                </IconButton>
+              </div>
             </div>
             <ul className="flex flex-col divide-y divide-border/60">
               {plan.days.map((day) => {
@@ -112,6 +126,7 @@ export function MyPlansSection() {
           </Card>
         ))
       )}
+      {account && <SharePlanSheet plan={sharing} onClose={() => setSharing(null)} />}
     </Section>
   );
 }

@@ -84,8 +84,9 @@ come later. Assets come from Gemini models (Nano Banana in Google Flow).
   their copy.
 - The receiver previews the days and exercises, then **Saves to my plans**
   (a new plan, not made active) or dismisses it.
-- The plan is validated with `userPlanSchema` on save. Limit: 20 shares a
-  day.
+- The plan is validated with `userPlanSchema` before sending and again on
+  save. Limit: 40 deliveries a day, so one plan can go to a full circle of
+  30.
 
 **Data:**
 - Migration `011_friends.sql`: tables `friend_invites`, `friendships`,
@@ -99,6 +100,12 @@ come later. Assets come from Gemini models (Nano Banana in Google Flow).
 
 **Offline:** the last circle is cached and shown with a note; buttons are
 disabled while offline.
+
+**Art slots (Gemini, pending):** `RECAP_BACKGROUND` in
+`features/recap/lib/shareImage.ts`, `CIRCLE_EMPTY_ART` in
+`features/friends/components/CircleSection.tsx`, and
+`public/friends/invite-og.png` for the invite link preview. Each is empty
+until its file lands; the screens work without them.
 
 ## Definition of done
 

@@ -3,6 +3,7 @@ import { CommandPalette } from "@/components/ui/CommandPalette";
 import { NetworkStatusIndicator } from "@/components/ui/NetworkStatusIndicator";
 import { CharacterTour } from "@/features/tour/components/CharacterTour";
 import { NotificationCenter } from "@/features/notifications/components/NotificationCenter";
+import { PendingInviteWatcher } from "@/features/friends/components/PendingInviteWatcher";
 import { AppBottomNav } from "./AppBottomNav";
 
 // Tab shell per docs/ROUTES.md — owns the persistent bottom navigation so tab
@@ -19,6 +20,7 @@ export default function AppLayout({
       {children}
       <NetworkStatusIndicator />
       <NotificationCenter />
+      <PendingInviteWatcher />
       <AppBottomNav />
       <CommandPalette />
       {/* Suspense: useSearchParams inside must not block static prerender. */}

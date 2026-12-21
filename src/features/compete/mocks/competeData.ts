@@ -113,6 +113,7 @@ export const mockCompeteData: CompeteData = {
   challenge,
   participation,
   currentUserId: CURRENT_USER_ID,
+  signedIn: false,
   scopes,
   activity,
 };

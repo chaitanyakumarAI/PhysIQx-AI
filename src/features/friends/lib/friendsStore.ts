@@ -1,0 +1,187 @@
+import { useEffect, useSyncExternalStore } from "react";
+import { useSyncState } from "@/lib/sync/pullClient";
+import {
+  FriendsUnavailableError,
+  acceptInvite,
+  fetchCircle,
+  fetchInbox,
+  fetchInviteCode,
+  markNudgesSeen,
+  removeFriend,
+  resetInviteCode,
+  respondToShare,
+  sendNudge,
+  sharePlan,
+} from "../api/friendsApi";
+import type { AcceptStatus, CircleMember, FriendsInbox, NudgeResult } from "../types";
+
+export type FriendsStatus = "idle" | "loading" | "ready" | "offline" | "unavailable" | "error";
+
+export interface FriendsState {
+  account: string | null;
+  status: FriendsStatus;
+  members: CircleMember[];
+  inbox: FriendsInbox;
+  inviteCode: string | null;
+  /** When the circle was last loaded (ms), from the server or the cache. */
+  updatedAt: number | null;
+}
+
+const EMPTY_INBOX: FriendsInbox = { nudges: [], shares: [] };
+const INITIAL: FriendsState = {
+  account: null,
+  status: "idle",
+  members: [],
+  inbox: EMPTY_INBOX,
+  inviteCode: null,
+  updatedAt: null,
+};
+/** Screens ask on mount; within this window they reuse what's loaded. */
+const FRESH_MS = 30_000;
+const cacheKey = (account: string) => `physiqx-circle:${account}`;
+
+let state: FriendsState = INITIAL;
+const listeners = new Set<() => void>();
+let inflight: Promise<void> | null = null;
+
+function set(patch: Partial<FriendsState>) {
+  state = { ...state, ...patch };
+  for (const listener of listeners) listener();
+}
+
+function readCache(account: string): { members: CircleMember[]; at: number } | null {
+  try {
+    const raw = window.localStorage.getItem(cacheKey(account));
+    const parsed = raw ? (JSON.parse(raw) as { members?: unknown; at?: unknown }) : null;
+    return parsed && Array.isArray(parsed.members) && typeof parsed.at === "number"
+      ? { members: parsed.members as CircleMember[], at: parsed.at }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCache(account: string, members: CircleMember[]) {
+  try {
+    window.localStorage.setItem(cacheKey(account), JSON.stringify({ members, at: Date.now() }));
+  } catch {
+    // Storage full: the board just loads from the server next time.
+  }
+}
+
+/** Loads the circle and inbox for this account (deduplicated; `force` skips the freshness window). */
+export function refreshFriends(account: string | null, force = false): Promise<void> {
+  if (!account) {
+    if (state.account !== null) set(INITIAL);
+    return Promise.resolve();
+  }
+  if (state.account !== account) {
+    const cached = readCache(account);
+    set({ ...INITIAL, account, members: cached?.members ?? [], updatedAt: cached?.at ?? null });
+  }
+  if (!force && state.status === "ready" && state.updatedAt && Date.now() - state.updatedAt < FRESH_MS) {
+    return Promise.resolve();
+  }
+  if (inflight) return inflight;
+  if (typeof navigator !== "undefined" && !navigator.onLine) {
+    set({ status: "offline" });
+    return Promise.resolve();
+  }
+  if (state.status !== "ready") set({ status: "loading" });
+  inflight = Promise.all([fetchCircle(), fetchInbox()])
+    .then(([members, inbox]) => {
+      if (state.account !== account) return;
+      writeCache(account, members);
+      set({ members, inbox, status: "ready", updatedAt: Date.now() });
+    })
+    .catch((error: unknown) => {
+      if (state.account !== account) return;
+      if (error instanceof FriendsUnavailableError) set({ status: "unavailable" });
+      else set({ status: navigator.onLine ? "error" : "offline" });
+    })
+    .finally(() => {
+      inflight = null;
+    });
+  return inflight;
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/**
+ * The circle, inbox and invite code for the signed-in athlete, loaded on
+ * first use, when the account changes, and when the app comes back to the
+ * foreground. Guests get the idle state.
+ */
+export function useFriends(): FriendsState {
+  const { account } = useSyncState();
+  const snapshot = useSyncExternalStore(subscribe, () => state, () => INITIAL);
+
+  useEffect(() => {
+    void refreshFriends(account);
+    if (!account) return;
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refreshFriends(account);
+    };
+    const onOnline = () => void refreshFriends(account, true);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", onOnline);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", onOnline);
+    };
+  }, [account]);
+
+  return snapshot.account === account ? snapshot : { ...INITIAL, account };
+}
+
+// --- Actions --------------------------------------------------------------
+
+export async function nudgeFriend(friendId: string): Promise<NudgeResult> {
+  const result = await sendNudge(friendId);
+  if (result === "sent" || result === "too_soon") {
+    const at = new Date().toISOString();
+    set({ members: state.members.map((m) => (m.id === friendId ? { ...m, nudgedByMeAt: m.nudgedByMeAt ?? at } : m)) });
+  } else {
+    void refreshFriends(state.account, true);
+  }
+  return result;
+}
+
+export async function addFriendByCode(code: string): Promise<{ status: AcceptStatus; name: string | null }> {
+  const result = await acceptInvite(code);
+  if (result.status === "added") await refreshFriends(state.account, true);
+  return result;
+}
+
+export async function removeFromCircle(friendId: string): Promise<void> {
+  await removeFriend(friendId);
+  set({ members: state.members.filter((m) => m.id !== friendId) });
+  void refreshFriends(state.account, true);
+}
+
+export async function loadInviteCode(): Promise<string> {
+  const code = state.inviteCode ?? (await fetchInviteCode());
+  set({ inviteCode: code });
+  return code;
+}
+
+export async function renewInviteCode(): Promise<string> {
+  const code = await resetInviteCode();
+  set({ inviteCode: code });
+  return code;
+}
+
+export async function dismissNudges(ids: number[]): Promise<void> {
+  set({ inbox: { ...state.inbox, nudges: state.inbox.nudges.filter((n) => !ids.includes(n.id)) } });
+  await markNudgesSeen(ids);
+}
+
+export async function answerShare(shareId: string, status: "saved" | "dismissed"): Promise<void> {
+  set({ inbox: { ...state.inbox, shares: state.inbox.shares.filter((s) => s.id !== shareId) } });
+  await respondToShare(shareId, status);
+}
+
+export const sendPlanToFriends = (friendIds: string[], plan: unknown) => sharePlan(friendIds, plan);

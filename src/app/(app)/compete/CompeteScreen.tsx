@@ -7,12 +7,16 @@ import { Section } from "@/components/layout/Section";
 import { ScreenHeader } from "@/components/navigation/ScreenHeader";
 import { FilterChipRow, type FilterChipOption } from "@/components/ui/FilterChipRow";
 import { fadeInUp, staggerChildren } from "@/lib/motion";
+import { useSyncState } from "@/lib/sync/pullClient";
 import { useEntranceOnce } from "@/lib/useEntranceOnce";
 import { ActivityFeedItem } from "@/features/compete/components/ActivityFeedItem";
 import { ChallengeModal } from "@/features/compete/components/ChallengeModal";
 import { ClimbingCard } from "@/features/compete/components/ClimbingCard";
 import { LeaderboardRow } from "@/features/compete/components/LeaderboardRow";
 import { WeeklyChallengeCard } from "@/features/compete/components/WeeklyChallengeCard";
+import { CircleSection } from "@/features/friends/components/CircleSection";
+import { CircleSignInCard } from "@/features/friends/components/CircleSignInCard";
+import { FriendsInboxCard } from "@/features/friends/components/FriendsInboxCard";
 import type { CompeteData } from "@/features/compete/types";
 import type { LeaderboardEntry } from "@/types/leaderboard";
 import { leaderboardScopeLabels, type LeaderboardScope } from "@/types/leaderboard";
@@ -33,10 +37,14 @@ export function CompeteScreen({
   challenge,
   participation,
   currentUserId,
+  signedIn: signedInOnServer,
   scopes,
   activity,
 }: CompeteScreenProps) {
   const [scope, setScope] = useState<LeaderboardScope>("weekly");
+  // The device knows it's signed in even when the server couldn't reach Supabase.
+  const { account } = useSyncState();
+  const signedIn = signedInOnServer || account !== null;
   const [challengeTarget, setChallengeTarget] = useState<LeaderboardEntry | null>(null);
   const entries = scopes[scope];
 
@@ -55,53 +63,71 @@ export function CompeteScreen({
             <ScreenHeader title="Compete" subtitle="Climb with your circle." />
           </m.div>
 
+          {signedIn && (
+            <m.div variants={fadeInUp}>
+              <FriendsInboxCard />
+            </m.div>
+          )}
+
           <m.div
             variants={fadeInUp}
             className="flex flex-col gap-4"
             data-tour="compete-challenge"
           >
             <WeeklyChallengeCard challenge={challenge} participation={participation} />
-            <ClimbingCard entries={entries} currentUserId={currentUserId} />
+            {!signedIn && <ClimbingCard entries={entries} currentUserId={currentUserId} />}
           </m.div>
 
-          <m.div variants={fadeInUp} className="flex flex-col gap-4">
-            <FilterChipRow
-              label="Leaderboard scope"
-              options={scopeOptions}
-              selectedId={scope}
-              onSelect={(id) => setScope(id as LeaderboardScope)}
-            />
-            <Section title="XP Leaderboard">
-              <ul
-                aria-label="XP leaderboard"
-                className="divide-y divide-border/60 rounded-card border border-border/60"
-              >
-                {entries.map((entry) => (
-                  <li key={entry.id}>
-                    <LeaderboardRow
-                      entry={entry}
-                      onChallenge={entry.isCurrentUser ? undefined : () => setChallengeTarget(entry)}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          </m.div>
+          {signedIn ? (
+            <m.div variants={fadeInUp}>
+              <CircleSection />
+            </m.div>
+          ) : (
+            <>
+              <m.div variants={fadeInUp}>
+                <CircleSignInCard />
+              </m.div>
 
-          <m.div variants={fadeInUp}>
-            <Section title="Live from your circle">
-              <ul
-                aria-label="Recent circle activity"
-                className="divide-y divide-border/60 rounded-card border border-border/60 px-4"
-              >
-                {activity.map((event) => (
-                  <li key={event.id}>
-                    <ActivityFeedItem event={event} />
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          </m.div>
+              <m.div variants={fadeInUp} className="flex flex-col gap-4">
+                <FilterChipRow
+                  label="Leaderboard scope"
+                  options={scopeOptions}
+                  selectedId={scope}
+                  onSelect={(id) => setScope(id as LeaderboardScope)}
+                />
+                <Section title="XP Leaderboard">
+                  <ul
+                    aria-label="XP leaderboard"
+                    className="divide-y divide-border/60 rounded-card border border-border/60"
+                  >
+                    {entries.map((entry) => (
+                      <li key={entry.id}>
+                        <LeaderboardRow
+                          entry={entry}
+                          onChallenge={entry.isCurrentUser ? undefined : () => setChallengeTarget(entry)}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              </m.div>
+
+              <m.div variants={fadeInUp}>
+                <Section title="Live from your circle">
+                  <ul
+                    aria-label="Recent circle activity"
+                    className="divide-y divide-border/60 rounded-card border border-border/60 px-4"
+                  >
+                    {activity.map((event) => (
+                      <li key={event.id}>
+                        <ActivityFeedItem event={event} />
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              </m.div>
+            </>
+          )}
         </m.div>
       </PageContainer>
 

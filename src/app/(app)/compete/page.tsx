@@ -16,6 +16,7 @@ export default async function CompetePage() {
       challenge={data.challenge}
       participation={data.participation}
       currentUserId={data.currentUserId}
+      signedIn={data.signedIn}
       scopes={data.scopes}
       activity={data.activity}
     />

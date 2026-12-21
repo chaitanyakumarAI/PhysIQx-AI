@@ -20,6 +20,7 @@ import { getGreeting } from "@/features/home/lib/greeting";
 import { generateArchetype } from "@/features/onboarding/lib/generateArchetype";
 import { DemoBanner } from "@/features/shared/components/DemoBanner";
 import { RecapHomeCard } from "@/features/recap/components/RecapHomeCard";
+import { FriendsInboxCard } from "@/features/friends/components/FriendsInboxCard";
 import { WhatsNewCard } from "@/features/whats-new/components/WhatsNewCard";
 import { SwapWorkoutSheet } from "@/features/train/components/SwapWorkoutSheet";
 import { useActiveSessionInfo, useAthleteState } from "@/features/shared/hooks/useAthlete";
@@ -84,8 +85,9 @@ export function HomeScreen() {
         )}
 
         {!demo && (
-          <m.div variants={fadeInUp}>
+          <m.div variants={fadeInUp} className="flex flex-col gap-3">
             <WhatsNewCard />
+            <FriendsInboxCard />
           </m.div>
         )}
 

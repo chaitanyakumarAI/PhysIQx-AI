@@ -11,8 +11,10 @@
 --   A sees none of B's rows, can't write rows for B, can't change or
 --   delete B's rows, and B's rows never appear in A's restore pages.
 -- Covers profiles, sessions, cardio_logs, weigh_ins, plans,
--- xp_transactions, and (after migration 008) media_items and the
--- athlete-media bucket.
+-- xp_transactions, (after migration 008) media_items and the
+-- athlete-media bucket, and (after migration 011) the friends tables:
+-- strangers can't see each other, nudge or share; friends see only
+-- each other's week.
 
 BEGIN;
 
@@ -42,6 +44,16 @@ BEGIN
       INSERT INTO media_items (user_id, client_ref, kind, storage_path)
       VALUES ('bbbbbbbb-0000-4000-8000-00000000000b', 'avatar-1-rlsb', 'avatar',
               'bbbbbbbb-0000-4000-8000-00000000000b/avatar-1-rlsb')
+    $sql$;
+  END IF;
+END $$;
+
+DO $$
+BEGIN
+  IF to_regclass('public.friend_invites') IS NOT NULL THEN
+    EXECUTE $sql$
+      INSERT INTO friend_invites (user_id, code)
+      VALUES ('bbbbbbbb-0000-4000-8000-00000000000b', 'BBBBRLS2')
     $sql$;
   END IF;
 END $$;
@@ -136,7 +148,35 @@ BEGIN
       'storage: A can list B''s folder';
   END IF;
 
-  -- 6. Sanity: A can still use its own data (the checks above aren't vacuous).
+  -- 6. Friends (migration 011), when it's applied.
+  IF to_regclass('public.friendships') IS NOT NULL THEN
+    ASSERT (SELECT count(*) FROM friend_invites WHERE user_id = b) = 0, 'friend_invites: A can read B''s code';
+    ASSERT (SELECT count(*) FROM get_circle('UTC')) = 1, 'get_circle: a stranger is in A''s circle';
+    ASSERT send_nudge(b, 'UTC') = 'not_friends', 'send_nudge: A could nudge a stranger';
+    ASSERT share_plan(ARRAY[b], '{"id":"p","name":"P","days":[]}'::JSONB) = 0, 'share_plan: A could share with a stranger';
+    BEGIN
+      INSERT INTO friendships (user_a, user_b) VALUES (LEAST(a, b), GREATEST(a, b));
+      RAISE EXCEPTION 'friendships: A could insert a friendship directly';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    BEGIN
+      INSERT INTO nudges (from_user, to_user) VALUES (b, a);
+      RAISE EXCEPTION 'nudges: A could forge a nudge from B';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    ASSERT (SELECT status FROM accept_invite(my_invite_code())) = 'self', 'accept_invite: A could befriend itself';
+    ASSERT (SELECT status FROM accept_invite('NOPE2345')) = 'not_found', 'accept_invite: unknown code accepted';
+    -- With B's link, A and B become friends, and A sees B's week only.
+    ASSERT (SELECT status FROM accept_invite('bbbb-rls2')) = 'added', 'accept_invite: B''s link didn''t work';
+    ASSERT (SELECT count(*) FROM get_circle('UTC')) = 2, 'get_circle: B missing after accepting';
+    ASSERT (SELECT days_this_week FROM get_circle('UTC') WHERE user_id = b) = 1, 'get_circle: B''s week is wrong';
+    ASSERT send_nudge(b, 'UTC') = 'trained_today', 'send_nudge: A could nudge B, who trained today';
+    ASSERT (SELECT count(*) FROM sessions WHERE user_id = b) = 0, 'sessions: friendship exposed B''s workouts';
+    PERFORM remove_friend(b);
+    ASSERT (SELECT count(*) FROM get_circle('UTC')) = 1, 'remove_friend: B still in A''s circle';
+  END IF;
+
+  -- 7. Sanity: A can still use its own data (the checks above aren't vacuous).
   INSERT INTO weigh_ins (user_id, date, weight_kg) VALUES (a, '2026-11-02', 75);
   ASSERT (SELECT count(*) FROM weigh_ins WHERE user_id = a) = 1, 'weigh_ins: A cannot write its own row';
 

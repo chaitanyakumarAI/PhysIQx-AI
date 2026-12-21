@@ -13,6 +13,17 @@ export interface WhatsNewNote {
 
 export const WHATS_NEW_NOTES: WhatsNewNote[] = [
   {
+    id: "2026-12-friends",
+    publishedAt: "2026-12-22T12:00:00+05:30",
+    title: "Train with friends",
+    lines: [
+      "Add a training partner with your link and see each other's week on Compete.",
+      "Nudge a friend on the days that count, and send them your plans.",
+      "Your December recap is on Home.",
+    ],
+    link: { label: "Open Compete", href: "/compete" },
+  },
+  {
     id: "2026-12-nyra-and-tour",
     publishedAt: "2026-12-21T12:00:00+05:30",
     title: "A calmer tour",

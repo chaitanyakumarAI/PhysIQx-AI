@@ -1,7 +1,10 @@
 import { formatMinutes, formatSpan, formatVolume, type MonthRecap } from "./buildRecap";
 
-/** Gemini-made art behind the share card (public/recap/). */
-export const RECAP_BACKGROUND = "/recap/recap-bg.webp";
+/**
+ * Gemini-made art behind the share card, once it's in public/recap/
+ * (e.g. "/recap/recap-bg.webp"). Null: the plain dark card.
+ */
+export const RECAP_BACKGROUND: string | null = null;
 const W = 1080;
 const H = 1350;
 const GREEN = "#22c55e";
@@ -40,7 +43,7 @@ export async function renderRecapImage(recap: MonthRecap): Promise<Blob> {
 
   ctx.fillStyle = "#0a0d0b";
   ctx.fillRect(0, 0, W, H);
-  const art = await loadImage(RECAP_BACKGROUND);
+  const art = RECAP_BACKGROUND ? await loadImage(RECAP_BACKGROUND) : null;
   if (art) {
     const scale = Math.max(W / art.width, H / art.height);
     const w = art.width * scale;
