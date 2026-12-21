@@ -8,10 +8,10 @@ export const alt = "Join my training circle on PhysIQx";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-async function dataUrl(publicPath: string, type: string): Promise<string | null> {
+/** A PNG as a data URL, or null if it can't be read (the card still renders). */
+async function pngDataUrl(bytes: Promise<Buffer>): Promise<string | null> {
   try {
-    const bytes = await readFile(path.join(process.cwd(), "public", publicPath));
-    return `data:${type};base64,${bytes.toString("base64")}`;
+    return `data:image/png;base64,${(await bytes).toString("base64")}`;
   } catch {
     return null;
   }
@@ -22,9 +22,10 @@ export default async function InviteImage({ params }: { params: Promise<{ code: 
   const code = normalizeInviteCode((await params).code);
   const inviter = code ? await getInvitePreview(code) : null;
   const name = inviter?.name ?? "A friend";
+  // Literal paths so the deploy's file tracing bundles both images.
   const [art, mark] = await Promise.all([
-    dataUrl("friends/invite-og.png", "image/png"),
-    dataUrl("brand/logo-mark.png", "image/png"),
+    pngDataUrl(readFile(path.join(process.cwd(), "public/friends/invite-og.png"))),
+    pngDataUrl(readFile(path.join(process.cwd(), "public/brand/logo-mark.png"))),
   ]);
 
   return new ImageResponse(
@@ -60,9 +61,9 @@ export default async function InviteImage({ params }: { params: Promise<{ code: 
           )}
           <span style={{ fontSize: 34, fontWeight: 700, color: "#22c55e", letterSpacing: 2 }}>PHYSIQX</span>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16, position: "relative", maxWidth: 820 }}>
-          <span style={{ fontSize: 72, fontWeight: 800, lineHeight: 1.05 }}>{`${name} wants to train with you`}</span>
-          <span style={{ fontSize: 34, color: "#a1a1aa" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16, position: "relative", maxWidth: 640 }}>
+          <span style={{ fontSize: 64, fontWeight: 800, lineHeight: 1.05 }}>{`${name} wants to train with you`}</span>
+          <span style={{ fontSize: 30, color: "#a1a1aa" }}>
             Join the circle. See each other&apos;s week, keep each other going.
           </span>
         </div>

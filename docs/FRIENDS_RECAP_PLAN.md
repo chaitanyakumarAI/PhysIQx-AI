@@ -101,11 +101,12 @@ come later. Assets come from Gemini models (Nano Banana in Google Flow).
 **Offline:** the last circle is cached and shown with a note; buttons are
 disabled while offline.
 
-**Art slots (Gemini, pending):** `RECAP_BACKGROUND` in
-`features/recap/lib/shareImage.ts`, `CIRCLE_EMPTY_ART` in
-`features/friends/components/CircleSection.tsx`, and
-`public/friends/invite-og.png` for the invite link preview. Each is empty
-until its file lands; the screens work without them.
+**Art (Gemini, Nano Banana 3 in Flow, in place):**
+`public/recap/recap-bg.webp` (`RECAP_BACKGROUND` in
+`features/recap/lib/shareImage.ts`), `public/friends/circle-empty.webp`
+(`CIRCLE_EMPTY_ART` in `features/friends/components/CircleSection.tsx`) and
+`public/friends/invite-og.png` for the invite link preview. Each slot can be
+set back to null (or the file removed) and the screens still work.
 
 ## Definition of done
 

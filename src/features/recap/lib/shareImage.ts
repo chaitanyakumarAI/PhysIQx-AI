@@ -1,10 +1,7 @@
 import { formatMinutes, formatSpan, formatVolume, type MonthRecap } from "./buildRecap";
 
-/**
- * Gemini-made art behind the share card, once it's in public/recap/
- * (e.g. "/recap/recap-bg.webp"). Null: the plain dark card.
- */
-export const RECAP_BACKGROUND: string | null = null;
+/** Gemini-made art behind the share card (public/recap/). Null: the plain dark card. */
+export const RECAP_BACKGROUND: string | null = "/recap/recap-bg.webp";
 const W = 1080;
 const H = 1350;
 const GREEN = "#22c55e";

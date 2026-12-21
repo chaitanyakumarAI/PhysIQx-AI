@@ -14,8 +14,8 @@ import { CircleRow } from "./CircleRow";
 import { FriendSheet } from "./FriendSheet";
 import { InviteSheet } from "./InviteSheet";
 
-/** Gemini-made art for the empty circle, once it's in public/friends/. Null: text only. */
-export const CIRCLE_EMPTY_ART: string | null = null;
+/** Gemini-made art for the empty circle (public/friends/). Null: text only. */
+export const CIRCLE_EMPTY_ART: string | null = "/friends/circle-empty.webp";
 
 const NUDGE_MESSAGES: Record<NudgeResult, (name: string) => string> = {
   sent: (name) => `Nudge sent. ${name} will see it when they open the app.`,
