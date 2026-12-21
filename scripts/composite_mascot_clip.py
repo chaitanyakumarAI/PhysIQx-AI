@@ -69,11 +69,18 @@ def main() -> int:
         default=0.5,
         help="ease the last S seconds into frame 0 so the loop has no jump (0 = off, e.g. for one-shot clips)",
     )
+    parser.add_argument(
+        "--from",
+        dest="start",
+        default=None,
+        help="the start frame's pose, when the clip began from another pose's still (Nyra's nod starts from nyra-stare)",
+    )
     args = parser.parse_args()
 
-    still_path = START_FRAMES / f"{args.pose}.png"
+    start = args.start or args.pose
+    still_path = START_FRAMES / f"{start}.png"
     if not still_path.exists():
-        print(f"No start frame for {args.pose} in {START_FRAMES}", file=sys.stderr)
+        print(f"No start frame for {start} in {START_FRAMES}", file=sys.stderr)
         return 1
     still = cv2.imread(str(still_path))
     sh, sw = still.shape[:2]

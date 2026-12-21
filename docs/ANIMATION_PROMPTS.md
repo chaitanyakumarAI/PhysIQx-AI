@@ -9,6 +9,108 @@ Round 2 below replaced the last five stills; all passed on the first try
 (92 credits), and Omni accepted all three Nyra frames. Masters live in
 `design/mascots/clips/` (git-ignored).
 
+## N. Nyra v2: new tour clips (2026-12-21)
+
+The owner's review of the round 2 clips: "the present one sucks". Two
+complaints led to this round:
+- Nyra looks asleep. That came from the round 2 prompts ("one very slow
+  blink", "the eyes narrow further", "eyes half closed").
+- Even with the closures trimmed out, she barely shows any life.
+
+The owner's brief: "nonchalant kind of character but it should not look
+like she is sleeping".
+
+### Plan
+
+- **Read of the character (MASCOTS.md + this conversation).** Nyra is
+  still, precise and commanding: a big cat completely at ease and fully
+  aware. Movement is small but crisp and always means something:
+  - an ear flicks toward a sound;
+  - a glance toward Kix (screen left) and back to you;
+  - visible breath;
+  - one quick blink.
+- **Never:** slow blinks, drooping or closing lids, yawning, snarling,
+  teeth, pouncing.
+- **Poses (from `script.ts`):**
+
+  | Pose | Use | Frames | Loop |
+  |---|---|---|---|
+  | stare | 5 lines, and her resting look while Kix talks | `nyra-stare` first = last | yes |
+  | narrowed | 4 lines | `nyra-narrowed` first = last | yes |
+  | tilt | 2 lines | `nyra-tilt` first = last | yes |
+  | nod | 1 line (finale) | `nyra-stare` first = last, so no drowsy start; the poster is the stare still too | no, holds the last frame |
+
+- **Model.** Omni 1.2 Flash (24 credits each), 9:16, 8 s, silent. It
+  rendered every accepted Nyra clip, and Veo declined her frames. Frames
+  are padded to 9:16 (`pad_start_frame_916.py`).
+- **Order.** `stare` is the pilot, because it is on screen most of the
+  tour. Then narrowed, tilt and nod.
+- **Gate per clip:**
+  - the eyes never drop below about 85% of the still's open area (iris
+    tracking);
+  - framing locked (the composite finds the still in every frame);
+  - face, ears and scar unchanged; no new elements;
+  - the motion is visible at tour size but restrained;
+  - the loop seam is invisible.
+
+  A failed clip gets one re-roll at most.
+- **After.** `composite_mascot_clip.py` → `remove_clip_watermark.py` →
+  `encode_mascot_clips.mjs`. Budget: 96 credits, 192 at worst.
+
+### Draft 1 → review
+
+Draft 1 (stare): "...a calm, confident predator holding a level stare.
+The head turns to glance at something off to the left..." Review:
+- "Predator" pushes toward menace; use "big cat at ease".
+- "Turns" risks a large head move that breaks the locked framing; make it
+  "a small turn of the head... only a few degrees".
+- Name the eyelids explicitly. Saying "no slow blink" is not enough on its
+  own: the model needs "the eyelids never droop".
+- For `narrowed`, pin the eye opening to the image ("exactly as narrow as
+  in the image, never narrower"). Round 2's "narrow further" led to shut
+  eyes.
+
+### Final list (paste each prompt whole; 9:16, 8 s, silent, 1 output)
+
+**N1. `nyra-stare`** — Omni 1.2 Flash — `nyra-stare-916.png` as first and last frame · pilot
+> Animate this exact image with a locked-off camera: no zoom, pan, crop or cut. The image is already 9:16; keep its framing exactly. Keep the flat near-black background, dark lighting, face, ear shape and the thin scar over the right brow exactly as shown. This matte-black panther is wide awake and completely at ease, a calm, confident big cat holding a level stare at the viewer. The bright green eyes stay fully open and alert the whole time, with one quick, natural blink; the eyelids never droop. Small, crisp signs of life: the ears flick and swivel independently; the head makes a small turn of only a few degrees to glance at something off to the left, then comes back to meet the viewer's eyes; the nostrils and chest move with slow, steady breathing; the whiskers twitch. The green glow stays only in the eyes. The mouth stays closed. The last frame matches the first exactly so the clip loops. No text.
+
+**N2. `nyra-narrowed`** — Omni 1.2 Flash — `nyra-narrowed-916.png` as first and last frame
+> Animate this exact image with a locked-off camera: no zoom, pan, crop or cut. The image is already 9:16; keep its framing exactly. Keep the flat near-black background, dark lighting, face, ear shape and the thin scar over the right brow exactly as shown. This matte-black panther is sizing up the viewer, sharp and fully alert. The eyes keep exactly the focused, narrowed opening shown in the image, keen and calculating, never narrower and never closing; the gaze stays locked on the viewer. The head lowers a fraction and leans in slightly, both ears turn forward, a slow controlled breath moves the nostrils, the whiskers stir, then the head eases back. Minimal, deliberate movement. The green glow stays only in the eyes. The mouth stays closed. The last frame matches the first exactly so the clip loops. No text.
+
+**N3. `nyra-tilt`** — Omni 1.2 Flash — `nyra-tilt-916.png` as first and last frame
+> Animate this exact image with a locked-off camera: no zoom, pan, crop or cut. The image is already 9:16; keep its framing exactly. Keep the flat near-black background, dark lighting, face, ear shape and the thin scar over the right brow exactly as shown. This matte-black panther considers the viewer with quiet curiosity. The head tilts a few degrees further to the side, one ear rotates toward the viewer, the bright green eyes stay wide open and fixed on the viewer with one quick blink, then the head returns to this position. Visible, steady breathing; the whiskers twitch. The eyelids never droop. The green glow stays only in the eyes. The mouth stays closed. The last frame matches the first exactly so the clip loops. No text.
+
+**N4. `nyra-nod`** — Omni 1.2 Flash — `nyra-stare-916.png` as first and last frame (plays once)
+> Animate this exact image with a locked-off camera: no zoom, pan, crop or cut. The image is already 9:16; keep its framing exactly. Keep the flat near-black background, dark lighting, face, ear shape and the thin scar over the right brow exactly as shown. This matte-black panther meets the viewer's eyes, holds for a beat, then gives one slow, deliberate nod of approval: the head dips down and rises back up. The bright green eyes stay open and on the viewer throughout; they soften only slightly at the bottom of the nod and never close. After the nod the head is level again, and the panther holds the viewer's gaze, calm and proud, to the end. Nothing else moves. The green glow stays only in the eyes. The mouth stays closed. The last frame matches the first exactly. No text.
+
+### Results (2026-12-21): four runs, 96 credits, no re-rolls
+
+Each clip went through `composite_mascot_clip.py` (nod with
+`--from nyra-stare`), then `remove_clip_watermark.py`, then
+`encode_mascot_clips.mjs`. Everything sits in `design/mascots/clips/`, which
+git ignores: the cleaned masters at the top level, the Flow downloads in
+`raw-v2/`, the masters before star removal in `with-watermark/`, and
+round 2 in `v1/`.
+
+| Clip | Take | Edit | Final |
+|---|---|---|---|
+| stare | One quick blink, a glance off to the left and back, ears and breath | Dropped frames 32–34, the bottom of the blink, so it reads as quick | 189 fr, 7.9 s loop |
+| narrowed | Sharp, focused lean-in; but the lips part between 0.8 and 1.8 s | Kept 2.75–8 s, played from the last frame backward and then forward (`191-66,67-190`): a seamless loop that starts on the poster | 250 fr, 10.4 s loop |
+| tilt | Tilt, ear turn, two crisp blinks (4 closed frames each) | None | 192 fr, 8 s loop |
+| nod | Level stare, one slow nod with the eyes on the viewer, then level again | Cut the still tail (`0-155`) | 156 fr, 6.5 s, plays once |
+
+- **Gate.** Open-eye area against each still: median 95–106%, or 82% for
+  tilt, whose head turns the far eye away. The eyes dip below half only
+  during quick blinks. Framing matched about 0.98, and the loop seams are
+  about 1 (invisible).
+- **In the app.** `TOUR_CLIPS["nyra-nod"].poster` puts the stare still under
+  the nod. `CastMember` keys its swap layer by pose, not by image, so the
+  stare-to-nod change still cross-fades.
+- **Lesson.** A loop does not have to start at the take's first frame:
+  playing the clean part back and forth from the last frame keeps a take
+  that is good except for one section.
+
 ## 0. Round 2 — replace the last five stills (2026-12-15)
 
 ### Plan

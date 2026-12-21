@@ -51,9 +51,9 @@ export const CastMember = memo(function CastMember({
   const { speaker } = pose;
   const left = CAST[speaker].side === "left";
   const reaction = useAnimationControls();
-  const src = stageImageFor(pose);
   // The clip is the idle performance; reduced motion keeps the still.
   const clip = reducedMotion ? null : stageClipFor(pose);
+  const src = clip?.poster ?? stageImageFor(pose);
 
   useEffect(() => {
     if (role === "speaking" && !reducedMotion) void reaction.start(reactionFor(pose));
@@ -100,8 +100,9 @@ export const CastMember = memo(function CastMember({
             />
             <div className={cn("absolute inset-0", speaker === "nyra" ? "cast-fade-emerge" : "cast-fade")}>
               <AnimatePresence initial={false}>
+                {/* Keyed by pose, not image: Nyra's nod shares the stare's still, and still cross-fades. */}
                 <m.div
-                  key={src}
+                  key={`${speaker}-${pose.expression}`}
                   className="absolute inset-0"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
