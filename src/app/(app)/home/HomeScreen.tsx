@@ -19,6 +19,7 @@ import { WelcomeHeader } from "@/features/home/components/WelcomeHeader";
 import { getGreeting } from "@/features/home/lib/greeting";
 import { generateArchetype } from "@/features/onboarding/lib/generateArchetype";
 import { DemoBanner } from "@/features/shared/components/DemoBanner";
+import { RecapHomeCard } from "@/features/recap/components/RecapHomeCard";
 import { WhatsNewCard } from "@/features/whats-new/components/WhatsNewCard";
 import { SwapWorkoutSheet } from "@/features/train/components/SwapWorkoutSheet";
 import { useActiveSessionInfo, useAthleteState } from "@/features/shared/hooks/useAthlete";
@@ -124,8 +125,9 @@ export function HomeScreen() {
           </Section>
         </m.div>
 
-        <m.div variants={fadeInUp}>
+        <m.div variants={fadeInUp} className="flex flex-col gap-4">
           <WeeklyQuestsCard ledger={ledger} todayIso={todayIso()} />
+          <RecapHomeCard ledger={ledger} todayIso={todayIso()} />
         </m.div>
 
         {lead && (
