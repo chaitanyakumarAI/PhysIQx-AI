@@ -1,7 +1,7 @@
 "use client";
 
-import type { Ref } from "react";
-import { m } from "framer-motion";
+import { useLayoutEffect, useRef, useState, type Ref } from "react";
+import { AnimatePresence, m } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SPEAKERS, type TourLine } from "../script";
@@ -11,9 +11,13 @@ const TAIL_TIP_X = 3;
 const TAIL_WIDTH = 32;
 /** Keep the tail's base on the bubble's straight bottom edge. */
 const TAIL_MIN_LEFT = 18;
+/** Calm, decelerating ease for every bubble move. */
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 interface SpeechBubbleProps {
   line: TourLine;
+  /** Changes with every line: the new line fades in as it starts typing. */
+  cue: string;
   typed: number;
   done: boolean;
   /** The tour's last line: the button becomes the way out. */
@@ -34,9 +38,17 @@ interface SpeechBubbleProps {
  * The comic speech bubble (Clash of Clans' tutorial bubbles, in PhysIQx
  * colours): light paper so a character's voice never reads as app UI, a
  * name tag on the speaker's side, and a tail aimed at their face.
+ *
+ * It behaves like a game dialogue box, not a popup. One bubble stays up for
+ * the whole beat. It never scales, so it can't fight the cast's motion:
+ * - It fades and rises in once per beat.
+ * - On a new line the text types in, and the bubble eases to the new height.
+ * - When the speaker changes, the bubble glides across, and the tail and
+ *   name tag cross-fade to the new speaker.
  */
 export function SpeechBubble({
   line,
+  cue,
   typed,
   done,
   final,
@@ -55,30 +67,51 @@ export function SpeechBubble({
     Math.max((isKix ? tipX - TAIL_TIP_X : tipX - (TAIL_WIDTH - TAIL_TIP_X)), TAIL_MIN_LEFT),
     width - TAIL_WIDTH - TAIL_MIN_LEFT,
   );
-  const tailTip = isKix ? tailLeft + TAIL_TIP_X : tailLeft + TAIL_WIDTH - TAIL_TIP_X;
+
+  // The paper's height is always pinned to the last measured content
+  // height, so a new line can't resize it before the transition runs.
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const node = contentRef.current;
+    if (!node) return;
+    setHeight(node.offsetHeight);
+    const observer = new ResizeObserver(() => setHeight(node.offsetHeight));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const swap = { duration: reducedMotion ? 0 : 0.22, ease: "easeOut" } as const;
 
   return (
     <m.div
-      initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6, y: 14 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92, transition: { duration: 0.12 } }}
-      transition={{ type: "spring", stiffness: 520, damping: 30 }}
-      style={{ marginLeft: left, width, transformOrigin: `${tailTip}px calc(100% + 20px)` }}
+      initial={{ opacity: 0, x: left, y: reducedMotion ? 0 : 10 }}
+      animate={{ opacity: 1, x: left, y: 0 }}
+      exit={{ opacity: 0, y: reducedMotion ? 0 : 6, transition: { duration: 0.16, ease: "easeIn" } }}
+      transition={{
+        default: { duration: reducedMotion ? 0.2 : 0.3, ease: EASE_OUT },
+        x: reducedMotion ? { duration: 0 } : { duration: 0.42, ease: EASE_OUT },
+      }}
+      style={{ width }}
       className="pointer-events-auto relative drop-shadow-[0_18px_28px_rgb(0_0_0/0.75)]"
     >
-      <div className="relative rounded-[24px] bg-[#f1f5ef] px-4 pb-2 pt-5 text-[#0b100d]">
-        <span
-          className={cn(
-            "absolute -top-3.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em]",
-            isKix ? "left-4 bg-brand text-zinc-950" : "right-4 bg-[#0d0f0e] text-brand ring-1 ring-brand/45",
-          )}
-        >
-          {speaker.name}
-          <span className="text-[10px] font-semibold normal-case tracking-normal opacity-75">{speaker.role}</span>
-        </span>
-
+      <div
+        style={{ height: height ?? undefined }}
+        className={cn(
+          "overflow-hidden rounded-[24px] bg-[#f1f5ef] text-[#0b100d]",
+          !reducedMotion && "transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        )}
+      >
+      <div ref={contentRef} className="px-4 pb-2 pt-5">
         {/* The full line holds the bubble's size so it never grows mid-typing. */}
-        <p aria-hidden className="relative font-display text-base font-semibold leading-[1.38]">
+        <m.p
+          key={cue}
+          aria-hidden
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={swap}
+          className="relative font-display text-base font-semibold leading-[1.38]"
+        >
           <span className="invisible">{line.text}</span>
           <span className="absolute inset-0">
             {line.text.slice(0, typed)}
@@ -86,7 +119,7 @@ export function SpeechBubble({
               <span className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[0.15em] animate-pulse bg-brand-strong" />
             )}
           </span>
-        </p>
+        </m.p>
 
         <div className="mt-1 flex items-center justify-between">
           <div aria-hidden className="flex gap-1">
@@ -139,17 +172,43 @@ export function SpeechBubble({
           )}
         </div>
       </div>
+      </div>
 
-      <svg
-        aria-hidden
-        width={TAIL_WIDTH}
-        height="20"
-        viewBox="0 0 32 20"
-        className={cn("absolute top-full -mt-px text-[#f1f5ef]", !isKix && "-scale-x-100")}
-        style={{ left: tailLeft }}
-      >
-        <path d="M6 0H28Q18 8 3 20Q11 9 6 0Z" fill="currentColor" />
-      </svg>
+      {/* Name tag and tail belong to the speaker: they cross-fade on a handover. */}
+      <AnimatePresence initial={false}>
+        <m.span
+          key={line.speaker}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={swap}
+          className={cn(
+            "absolute -top-3.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em]",
+            isKix ? "left-4 bg-brand text-zinc-950" : "right-4 bg-[#0d0f0e] text-brand ring-1 ring-brand/45",
+          )}
+        >
+          {speaker.name}
+          <span className="text-[10px] font-semibold normal-case tracking-normal opacity-75">{speaker.role}</span>
+        </m.span>
+      </AnimatePresence>
+
+      <AnimatePresence initial={false}>
+        <m.svg
+          key={line.speaker}
+          aria-hidden
+          width={TAIL_WIDTH}
+          height="20"
+          viewBox="0 0 32 20"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={swap}
+          className={cn("absolute top-full -mt-px text-[#f1f5ef]", !isKix && "-scale-x-100")}
+          style={{ left: tailLeft }}
+        >
+          <path d="M6 0H28Q18 8 3 20Q11 9 6 0Z" fill="currentColor" />
+        </m.svg>
+      </AnimatePresence>
     </m.div>
   );
 }

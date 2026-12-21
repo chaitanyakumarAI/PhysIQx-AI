@@ -140,9 +140,12 @@ export function CharacterTour() {
         <div className="absolute inset-x-0" style={{ bottom: metrics.bubbleBottom + TAIL_HEIGHT }}>
           <AnimatePresence mode="wait">
             {ready && !leaving && (
+              // One bubble per beat: within a beat it stays up and changes
+              // lines in place, so it never pops against the cast's motion.
               <SpeechBubble
-                key={cue}
+                key={beatIndex}
                 line={line}
+                cue={cue}
                 typed={typed}
                 done={done}
                 final={isFinalLine}
