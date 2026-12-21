@@ -19,6 +19,7 @@ import { WelcomeHeader } from "@/features/home/components/WelcomeHeader";
 import { getGreeting } from "@/features/home/lib/greeting";
 import { generateArchetype } from "@/features/onboarding/lib/generateArchetype";
 import { DemoBanner } from "@/features/shared/components/DemoBanner";
+import { WhatsNewCard } from "@/features/whats-new/components/WhatsNewCard";
 import { SwapWorkoutSheet } from "@/features/train/components/SwapWorkoutSheet";
 import { useActiveSessionInfo, useAthleteState } from "@/features/shared/hooks/useAthlete";
 import { todayIso } from "@/lib/dates";
@@ -78,6 +79,12 @@ export function HomeScreen() {
         {demo && (
           <m.div variants={fadeInUp}>
             <DemoBanner />
+          </m.div>
+        )}
+
+        {!demo && (
+          <m.div variants={fadeInUp}>
+            <WhatsNewCard />
           </m.div>
         )}
 

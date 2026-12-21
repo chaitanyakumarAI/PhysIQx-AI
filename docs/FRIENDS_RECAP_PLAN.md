@@ -1,0 +1,109 @@
+# What's new, monthly recap, friends circle — build plan (2026-12-21)
+
+Approved by the owner: items 1–3 of `docs/MATIKS_NOTES.md`, with "the best
+logic for making friends" and **sharing your own plans with friends**.
+Items 4 (milestone feed) and 5 (named challenge, monthly stamp, ghost race)
+come later. Assets come from Gemini models (Nano Banana in Google Flow).
+
+## 1. "What changed" notice
+
+- **Notes** live in `src/features/whats-new/notes.ts`: an id, a publish
+  time, a title, two or three short lines, and an optional link.
+- **Shown on Home**, as one compact card above the header: the newest note
+  this athlete hasn't dismissed. Demo mode never shows it.
+- **Shown only to people who were here before the change**, meaning they
+  finished onboarding before the note's publish time. A new user has nothing
+  to relearn.
+- **Dismissed per device**, stored in localStorage.
+
+## 2. Monthly recap ("Your December")
+
+- **Logic:** `lib/recap.ts` is pure and tested. It builds the recap from the
+  local ledger (workouts and cardio), so it works offline and needs no AI.
+- **Content:**
+  - training days, sessions, sets, total volume and time;
+  - the change against last month;
+  - new records (PR engine);
+  - most-trained muscle;
+  - best week;
+  - most-logged lift.
+- **When it's offered:** a Home card from the 20th ("so far") through the
+  7th of the next month (the full month). It needs at least one session in
+  that month.
+- **Page:** `/recap/[yyyy-mm]`.
+- **Share:** a 1080×1350 image drawn on a canvas over a Gemini-made
+  background. It goes through the share sheet with the file attached; where
+  that isn't supported, the image downloads.
+
+## 3. Friends circle
+
+**Connecting (the "best logic"):**
+- Every account has a **personal invite link** (`/add/ABCD2345`), also
+  shown as a **code** (`ABCD-2345`) to type in person.
+- Opening a link and tapping **Add** makes you friends at once, in both
+  directions. Sharing the link is the inviter's consent; the tap is yours.
+  No pending requests, no search, no strangers.
+- **Guests** see who invited them and are asked to sign up or log in. The
+  invite is kept on the device and finishes automatically once they're
+  signed in.
+- **Safety:**
+  - Reset your link at any time; old links stop working.
+  - Remove a friend at any time.
+  - A circle holds at most 30 people.
+  - Codes use 8 characters from a 32-letter alphabet, which is about
+    10¹² combinations.
+- **Link previews:** the invite page has an Open Graph image, so WhatsApp
+  shows "Train with {name} on PhysIQx".
+
+**The circle board (Compete, signed in):**
+- **Ranking:** by this week's **plan adherence**: training days done ÷ the
+  weekly target from onboarding. A beginner can beat an advanced lifter by
+  showing up.
+- **Each row:** a rank chip, the avatar, the name, a segmented week bar
+  (●●●○), a "trained today" dot, and **Nudge**.
+- **Other people's privacy:** friends see a name, an avatar preset, the
+  weekly target, days trained this week, whether you trained today, and when
+  you last trained. They never see weights, volume, body data or photos.
+- **Honest data:** signed in, the fixture XP crew and the fixture activity
+  feed are replaced by the real circle. Guests and demo mode keep the
+  sample, with a sign-in card.
+
+**Nudge:**
+- One tap, at most once per 20 hours per friend, and at most 20 a day in
+  total.
+- Allowed only when the friend **hasn't trained today and still has days
+  left this week**. A friend who has hit their week is never nudged on a
+  rest day.
+- **Delivery in v1 is in-app:** a card on Home and Compete reading "{name}
+  nudged you · 2 sessions left this week", plus a start button. Web push
+  comes later; it needs VAPID keys, and on iOS the PWA must be installed.
+
+**Sharing plans:**
+- From My plans, choose **Share with friends**, pick people, and send.
+- They receive **a copy**, not a live link, so later edits can't break
+  their copy.
+- The receiver previews the days and exercises, then **Saves to my plans**
+  (a new plan, not made active) or dismisses it.
+- The plan is validated with `userPlanSchema` on save. Limit: 20 shares a
+  day.
+
+**Data:**
+- Migration `011_friends.sql`: tables `friend_invites`, `friendships`,
+  `nudges` and `plan_shares`. Row-level security allows reading only your
+  own rows; every write goes through `SECURITY DEFINER` RPCs that check
+  `auth.uid()`.
+- Week boundaries use the viewer's time zone (passed as an IANA name and
+  validated).
+- Days count as trained the same way the streak counts them: a workout, or
+  cardio of 20 minutes or more.
+
+**Offline:** the last circle is cached and shown with a note; buttons are
+disabled while offline.
+
+## Definition of done
+
+- `tsc`, eslint, vitest and `npm run build` pass, with tests for the recap,
+  the notes rules and the circle ranking.
+- 011 is applied by the owner, the RLS checks pass, and two test accounts
+  have connected, nudged and shared a plan in the preview.
+- Everything is checked on a 375 px screen, with no console errors.

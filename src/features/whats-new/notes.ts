@@ -1,0 +1,25 @@
+/**
+ * Release notes for athletes who used the app before a change. Newest
+ * first. Keep each one short: a title and two or three plain lines.
+ */
+export interface WhatsNewNote {
+  id: string;
+  /** When the change shipped (ISO). Only athletes onboarded before it see the note. */
+  publishedAt: string;
+  title: string;
+  lines: string[];
+  link?: { label: string; href: string };
+}
+
+export const WHATS_NEW_NOTES: WhatsNewNote[] = [
+  {
+    id: "2026-12-nyra-and-tour",
+    publishedAt: "2026-12-21T12:00:00+05:30",
+    title: "A calmer tour",
+    lines: [
+      "Nyra has new, wide-awake animations in the app tour.",
+      "The tour's dialogue box no longer pops, and the cast is smaller.",
+    ],
+    link: { label: "Replay the tour", href: "/home?tour=1" },
+  },
+];
