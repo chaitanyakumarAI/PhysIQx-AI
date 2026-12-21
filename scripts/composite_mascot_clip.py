@@ -17,7 +17,8 @@ the small web versions with ffmpeg.
 
   pose:  a name from design/mascots/video-start-frames/, e.g. kix-joy
   out:   design/mascots/clips/<pose>.mp4 (1080x1440 master)
-  then:  node scripts/encode_mascot_clips.mjs
+  then:  python scripts/remove_clip_watermark.py (if the clip shows the generator's star)
+         node scripts/encode_mascot_clips.mjs
 """
 
 from __future__ import annotations

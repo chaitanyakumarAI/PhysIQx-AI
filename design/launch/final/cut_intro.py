@@ -17,7 +17,10 @@ C   sc-v1    cut on action into the final punch (from frame 29); speed ramp:
              shockwave, then the wordmark rises in; ends on the end card
 
 All retiming uses optical-flow interpolation (no blended ghost frames).
+The video generator's visible watermark is removed from every source frame
+on load (see unmark), before any move, so shakes and retimes can't smear it.
 """
+import os
 import sys
 from functools import lru_cache
 
@@ -27,6 +30,35 @@ import numpy as np
 W, H, FPS = 720, 1280, 24
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
 DIS = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+
+
+# ---------------------------------------------------------------- watermark
+
+# The generator stamps a semi-transparent white star at the same spot in
+# every 720x1280 clip. watermark-alpha.png is its opacity, measured from the
+# darkest frames of the Nyra clips (16-bit, top-left at MARK_AT). Reversing
+# the blend, (out - a*255) / (1 - a), gives back the picture under it; a
+# small median along the star's outline clears the codec's edge residue.
+MARK_AT = (1100, 540)
+_MARK = cv2.imread(os.path.join(os.path.dirname(os.path.abspath(__file__)), "watermark-alpha.png"),
+                   cv2.IMREAD_UNCHANGED).astype(np.float32)[..., None] / 65535
+_star = _MARK[..., 0]
+_EDGE = (cv2.dilate((_star > 0.01).astype(np.uint8), np.ones((5, 5), np.uint8))
+         - cv2.erode((_star > 0.12).astype(np.uint8), np.ones((3, 3), np.uint8))).astype(np.float32)
+_EDGE = np.clip(cv2.GaussianBlur(_EDGE, (0, 0), 1.2) * 1.6, 0, 1)[..., None]
+
+
+def unmark(f):
+    """Remove the generator's watermark from a source frame."""
+    assert f.shape[:2] == (H, W), f.shape
+    y, x = MARK_AT
+    h, w = _star.shape
+    r = f[y:y + h, x:x + w].astype(np.float32)
+    rev = np.clip((r - _MARK * 255) / (1 - _MARK), 0, 255)
+    med = cv2.medianBlur(rev.astype(np.uint8), 5).astype(np.float32)
+    f = f.copy()
+    f[y:y + h, x:x + w] = np.clip(_EDGE * med + (1 - _EDGE) * rev + 0.5, 0, 255).astype(np.uint8)
+    return f
 
 
 # ---------------------------------------------------------------- clips
@@ -43,7 +75,7 @@ class Clip:
             if not ok:
                 break
             if i >= f0:
-                self.frames.append(cv2.resize(f, (W, H), interpolation=cv2.INTER_AREA))
+                self.frames.append(unmark(cv2.resize(f, (W, H), interpolation=cv2.INTER_AREA)))
             i += 1
         self.f1 = f0 + len(self.frames) - 1
         self._flow = lru_cache(maxsize=6)(self._flow_uncached)

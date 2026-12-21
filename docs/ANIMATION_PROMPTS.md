@@ -89,6 +89,7 @@ letterbox and then zoom, which breaks the locked camera.
 >   - `physiqx-intro-end.png`: the end card, 1080×1920. The video's last frame matches it, so the app can cut straight to it.
 >   - `cut_intro.py`: the edit.
 > - Raw generations and earlier takes stay in `design/launch/` and are not committed.
+> - The generator's corner watermark (the star) is removed from every source frame before the edit (2026-12-21, `unmark` in `cut_intro.py`, using the measured `watermark-alpha.png`). The tour's Nyra clips got the same treatment through `scripts/remove_clip_watermark.py`.
 > - Wired into the app 2026-12-21 (`src/features/launch-intro`, served from `public/launch/intro.{webm,mp4}`):
 >   - Plays full screen on a device's first launch only; tap, Skip, Esc or Enter skips it. It ends on the end card and fades into the app.
 >   - Not shown with reduced motion or Data Saver on, or when the first visit lands on a legal or auth page. Also skipped if no frames arrive within 3.5 s or the video fails.
