@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CheckCircle2, AlertTriangle, Sparkles, Dumbbell, ShieldCheck } from "lucide-react";
+import { CheckCircle2, AlertTriangle, MessageCircle, Dumbbell, ShieldCheck } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { iconSize } from "@/constants/icons";
@@ -118,7 +118,7 @@ export function MovementFormGuide({ exercise }: MovementFormGuideProps) {
       <Card padding="sm" className="flex items-center justify-between gap-3 bg-surface-elevated/70 border border-border/60">
         <div className="flex items-center gap-2.5">
           <span className="grid size-9 place-items-center rounded-full bg-info/15 text-info">
-            <Sparkles size={iconSize.sm} />
+            <MessageCircle size={iconSize.sm} />
           </span>
           <div>
             <p className="text-xs font-bold text-foreground">Ask Coach Nyra for Form Feedback</p>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, Lightbulb, Sparkle, Trophy, type LucideIcon } from "lucide-react";
+import { AlertTriangle, ArrowRight, Info, Lightbulb, Trophy, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { iconSize } from "@/constants/icons";
@@ -10,7 +10,7 @@ const toneMeta: Record<CoachTone, { icon: LucideIcon; label: string; tint: strin
   celebrate: { icon: Trophy, label: "Win", tint: "bg-brand/15 text-brand" },
   suggest: { icon: Lightbulb, label: "Coach", tint: "bg-brand/10 text-brand" },
   caution: { icon: AlertTriangle, label: "Heads up", tint: "bg-warning/15 text-warning" },
-  info: { icon: Sparkle, label: "Coach", tint: "bg-white/[0.06] text-foreground-secondary" },
+  info: { icon: Info, label: "Coach", tint: "bg-white/[0.06] text-foreground-secondary" },
 };
 
 export interface CoachCardProps {

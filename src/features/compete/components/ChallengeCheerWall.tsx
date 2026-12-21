@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Sparkles, MessageSquareHeart } from "lucide-react";
+import { Lightbulb, MessageSquareHeart } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 import { playSetComplete, triggerHaptic } from "@/lib/audioEngine";
@@ -209,7 +209,7 @@ export function ChallengeCheerWall({ challengeName }: { challengeName: string })
       {/* Coach Nyra Note */}
       <div className="rounded-card border border-brand/25 bg-brand/5 p-3 flex items-center gap-2.5 text-xs text-foreground-secondary">
         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand/20 text-brand">
-          <Sparkles size={14} />
+          <Lightbulb size={14} />
         </span>
         <p className="leading-snug">{coachCue}</p>
       </div>

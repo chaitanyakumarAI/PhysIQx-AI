@@ -5,7 +5,7 @@ import {
   ArrowLeft,
   Check,
   Dumbbell,
-  Sparkles,
+  SlidersHorizontal,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -84,7 +84,7 @@ export function GenerateProgramScreen() {
       {/* Configuration Matrix */}
       <Card className="flex flex-col gap-4 border-border/80 bg-surface/90">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand">
-          <Sparkles size={iconSize.xs} />
+          <SlidersHorizontal size={iconSize.xs} />
           <span>Biometric & Goal Parameters</span>
         </div>
 

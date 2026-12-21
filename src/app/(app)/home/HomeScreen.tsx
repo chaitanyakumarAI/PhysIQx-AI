@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { m } from "framer-motion";
-import { Sparkles } from "lucide-react";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { Section } from "@/components/layout/Section";
 import { Button } from "@/components/ui/Button";
@@ -198,7 +197,6 @@ function FirstRun() {
             <Link href="/onboarding">Set up my training</Link>
           </Button>
           <Button variant="secondary" size="lg" fullWidth onClick={() => setDemoMode(true)}>
-            <Sparkles size={18} aria-hidden />
             Explore with sample data
           </Button>
         </div>

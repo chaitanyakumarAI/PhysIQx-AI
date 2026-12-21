@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles, X } from "lucide-react";
+import { Info, X } from "lucide-react";
 import { iconSize } from "@/constants/icons";
 import { useProfileStore } from "@/store/profileStore";
 
@@ -12,7 +12,7 @@ export function DemoBanner() {
       role="status"
       className="flex items-center gap-3 rounded-field border border-info/30 bg-info/10 px-4 py-3 text-sm"
     >
-      <Sparkles size={iconSize.xs} className="shrink-0 text-info" aria-hidden />
+      <Info size={iconSize.xs} className="shrink-0 text-info" aria-hidden />
       <span className="flex-1 text-foreground">
         You&apos;re exploring sample data. Your own log is untouched.
       </span>

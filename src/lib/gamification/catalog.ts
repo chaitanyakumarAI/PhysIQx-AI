@@ -58,7 +58,7 @@ export type CollectionIcon =
   | "compass"
   | "layers"
   | "zap"
-  | "sparkles"
+  | "footprints"
   | "target"
   | "scan"
   | "file-up"
@@ -254,7 +254,7 @@ export interface MilestoneDef {
 }
 
 export const MILESTONES: MilestoneDef[] = [
-  { id: "first-rep", name: "First Rep", category: "milestone", icon: "sparkles", metric: "firstWorkout", grade: "bronze", minLevel: 1, description: "Finish your first workout" },
+  { id: "first-rep", name: "First Rep", category: "milestone", icon: "footprints", metric: "firstWorkout", grade: "bronze", minLevel: 1, description: "Finish your first workout" },
   { id: "calibrated", name: "Calibrated", category: "milestone", icon: "target", metric: "calibrated", grade: "bronze", minLevel: 1, description: "Train through your first week and unlock your PhysIQ Score" },
   { id: "body-map", name: "Body Map", category: "body", icon: "scan", metric: "bodyMap", grade: "bronze", minLevel: 1, description: "Pick your build and log your first weigh-in" },
   { id: "first-import", name: "First Import", category: "cardio", icon: "file-up", metric: "firstImport", grade: "bronze", minLevel: 1, description: "Import your first cardio activity" },

@@ -45,7 +45,7 @@ export function CollectionShowcase({ progression, usePins }: CollectionShowcaseP
           href="/profile/achievements"
           className="flex items-center gap-4 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4 hover:bg-white/[0.04]"
         >
-          <Medal grade="bronze" icon="sparkles" state="locked" size={52} />
+          <Medal grade="bronze" icon="footprints" state="locked" size={52} />
           <span className="text-sm text-foreground-secondary">
             Finish your first workout to earn <span className="font-semibold text-foreground">First Rep</span> —
             70 badges to collect.

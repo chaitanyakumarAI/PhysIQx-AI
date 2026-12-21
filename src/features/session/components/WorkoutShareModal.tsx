@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { X, Share2, Copy, Check, Sparkles, Trophy } from "lucide-react";
+import { X, Share2, Copy, Check, BadgeCheck, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { iconSize } from "@/constants/icons";
 import { formatElapsedTime } from "../lib/derive";
@@ -96,7 +96,7 @@ export function WorkoutShareModal({
         <div className="my-4 relative flex flex-col items-center rounded-2xl bg-gradient-to-b from-surface-elevated via-neutral-900 to-black p-6 text-center border border-brand/30 shadow-[0_0_24px_rgba(0,240,255,0.12)]">
           {/* Top Stamp */}
           <div className="flex items-center gap-1.5 rounded-full bg-brand/15 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-brand border border-brand/30">
-            <Sparkles size={11} /> Verified Workout
+            <BadgeCheck size={11} /> Verified Workout
           </div>
 
           {/* Trophy Frame */}
