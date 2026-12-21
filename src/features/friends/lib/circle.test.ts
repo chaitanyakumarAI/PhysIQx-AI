@@ -14,6 +14,7 @@ const member = (id: string, daysThisWeek: number, weeklyTarget: number, extra: P
   avatarPreset: null,
   isMe: false,
   weeklyTarget,
+  sharesDays: true,
   daysThisWeek,
   trainedToday: false,
   lastTrainedOn: null,
@@ -32,6 +33,18 @@ describe("rankCircle", () => {
   it("caps adherence at the target and shares ranks on a tie", () => {
     const ranked = rankCircle([member("a", 5, 3), member("b", 5, 4), member("c", 2, 4), member("d", 2, 4)]);
     expect(ranked.map((m) => [m.id, m.rank])).toEqual([["a", 1], ["b", 1], ["c", 3], ["d", 3]]);
+  });
+});
+
+describe("private members", () => {
+  it("come last and unranked, whatever their numbers say", () => {
+    const ranked = rankCircle([member("hidden", 0, 3, { sharesDays: false }), member("a", 1, 4)]);
+    expect(ranked.map((m) => [m.id, m.rank])).toEqual([["a", 1], ["hidden", null]]);
+  });
+
+  it("can be nudged without revealing whether they trained", () => {
+    expect(nudgeStateOf(member("x", 0, 3, { sharesDays: false }))).toBe("available");
+    expect(nudgeStateOf(member("x", 0, 3, { sharesDays: false, nudgedByMeAt: "2026-12-21T08:00:00Z" }))).toBe("nudged");
   });
 });
 

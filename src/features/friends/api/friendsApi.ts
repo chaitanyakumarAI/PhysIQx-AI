@@ -39,8 +39,10 @@ interface CircleRow {
   avatar_preset: string | null;
   is_me: boolean;
   weekly_target: number;
-  days_this_week: number;
-  trained_today: boolean;
+  /** Absent before migration 012: everyone shared. */
+  shares_days?: boolean;
+  days_this_week: number | null;
+  trained_today: boolean | null;
   last_trained_on: string | null;
   nudged_by_me_at: string | null;
   friends_since: string | null;
@@ -54,6 +56,7 @@ export async function fetchCircle(): Promise<CircleMember[]> {
     avatarPreset: row.avatar_preset,
     isMe: row.is_me,
     weeklyTarget: Number(row.weekly_target) || 3,
+    sharesDays: row.shares_days !== false,
     daysThisWeek: Number(row.days_this_week) || 0,
     trainedToday: Boolean(row.trained_today),
     lastTrainedOn: row.last_trained_on,

@@ -1,7 +1,8 @@
 /**
  * Profile › Privacy switches. Stored in the profile store and synced with
- * the athlete's settings. The Compete switches describe features that need
- * real users before anything enforces them.
+ * the athlete's settings. The two friends switches are enforced on the
+ * server (migration 012: get_circle, send_nudge, invite_preview,
+ * accept_invite); the leaderboard one waits for real leaderboards.
  */
 export interface PrivacyPreference {
   id: string;
@@ -26,13 +27,13 @@ export const PRIVACY_PREFERENCES: PrivacyPreference[] = [
   },
   {
     id: "circle-activity-sharing",
-    label: "Share activity with circle",
-    description: "PRs and achievements show up in your circle's feed",
+    label: "Share my training days with friends",
+    description: "Friends see which days you trained this week. Off: you show as private, and can still be nudged.",
   },
   {
     id: "friend-requests",
-    label: "Allow friend requests",
-    description: "Let other athletes send you circle invites",
+    label: "Let people add me with my link",
+    description: "Anyone with your invite link or code can add you. Off: your link stops working.",
   },
 ];
 

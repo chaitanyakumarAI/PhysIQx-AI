@@ -15,6 +15,7 @@ const ACCEPT_MESSAGES = {
   self: () => "That's your own code. Send it to a friend instead.",
   not_found: () => "No one has that code. Check it with your friend.",
   full: () => "One of your circles is full (30 people).",
+  closed: () => "That link is closed. Ask your friend to turn it on in Profile › Privacy.",
 } as const;
 
 /**
@@ -32,6 +33,7 @@ export function InviteSheet({ open, onClose }: { open: boolean; onClose: () => v
 
   useEffect(() => {
     if (!open || code) return;
+    setLoadError(false);
     loadInviteCode()
       .then(setCode)
       .catch(() => setLoadError(true));

@@ -7,8 +7,8 @@ type Props = { params: Promise<{ code: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const code = normalizeInviteCode((await params).code);
-  const inviter = code ? await getInvitePreview(code) : null;
-  const title = inviter ? `Train with ${inviter.name} on PhysIQx` : "PhysIQx invite";
+  const preview = code ? await getInvitePreview(code) : null;
+  const title = preview?.status === "found" ? `Train with ${preview.name} on PhysIQx` : "Train with me on PhysIQx";
   const description = "Join my training circle. We'll see each other's week and keep each other going.";
   return {
     title: { absolute: title },
@@ -21,6 +21,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AddFriendPage({ params }: Props) {
   const code = normalizeInviteCode((await params).code);
-  const inviter = code ? await getInvitePreview(code) : null;
-  return <AddFriendScreen code={code} inviter={inviter} />;
+  const preview = code ? await getInvitePreview(code) : ({ status: "missing" } as const);
+  return <AddFriendScreen code={code} preview={preview} />;
 }

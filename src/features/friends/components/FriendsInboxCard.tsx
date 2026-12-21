@@ -20,7 +20,9 @@ export function FriendsInboxCard() {
   const { inbox, status } = useFriends();
   const [openShare, setOpenShare] = useState<InboxShare | null>(null);
   const { nudges, shares } = inbox;
-  if (nudges.length === 0 && shares.length === 0) return null;
+  // The sheet outlives the inbox item it opened (saving removes it at once).
+  const sheet = <SharedPlanSheet share={openShare} onClose={() => setOpenShare(null)} />;
+  if (nudges.length === 0 && shares.length === 0) return sheet;
   const offline = status === "offline";
   const [first] = nudges;
   const others = nudges.length - 1;
@@ -69,7 +71,7 @@ export function FriendsInboxCard() {
           </Button>
         </div>
       ))}
-      <SharedPlanSheet share={openShare} onClose={() => setOpenShare(null)} />
+      {sheet}
     </section>
   );
 }

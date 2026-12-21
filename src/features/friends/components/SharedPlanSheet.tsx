@@ -20,14 +20,18 @@ function setsLabel(sets: UserPlan["days"][number]["exercises"][number]["sets"]):
   return uniform && reps ? `${sets.length}×${reps}` : `${sets.length} ${sets.length === 1 ? "set" : "sets"}`;
 }
 
-/** A copy of the sender's plan with fresh ids, so it never collides with yours. */
-export function copySharedPlan(plan: UserPlan, fromName: string): UserPlan {
-  const suffix = Math.random().toString(36).slice(2, 8);
+/**
+ * A copy of the sender's plan with ids taken from the share: never collides
+ * with your own plans, and saving the same share twice replaces the first
+ * copy instead of duplicating it.
+ */
+export function copySharedPlan(plan: UserPlan, shareId: string, fromName: string): UserPlan {
+  const key = shareId.replace(/-/g, "").slice(0, 12);
   return {
     ...plan,
-    id: `plan-shared-${Date.now().toString(36)}-${suffix}`,
+    id: `plan-shared-${key}`,
     name: plan.name.trim() ? plan.name : `${fromName}'s plan`,
-    days: plan.days.map((day, index) => ({ ...day, id: `day-${index + 1}-${suffix}` })),
+    days: plan.days.map((day, index) => ({ ...day, id: `day-${index + 1}-${key}` })),
   };
 }
 
@@ -50,7 +54,8 @@ export function SharedPlanSheet({ share, onClose }: { share: InboxShare | null; 
     if (!share) return;
     setBusy(true);
     setError(false);
-    if (status === "saved" && plan) savePlan(copySharedPlan(plan, share.name));
+    // A copy, not made active: following it is the athlete's choice on Train.
+    if (status === "saved" && plan) savePlan(copySharedPlan(plan, share.id, share.name), { activate: false });
     try {
       await answerShare(share.id, status);
       if (status === "saved") setSaved(true);

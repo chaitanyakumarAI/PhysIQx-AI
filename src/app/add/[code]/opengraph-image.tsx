@@ -20,8 +20,8 @@ async function pngDataUrl(bytes: Promise<Buffer>): Promise<string | null> {
 /** The link preview chats show for an invite: who's asking, on brand. */
 export default async function InviteImage({ params }: { params: Promise<{ code: string }> }) {
   const code = normalizeInviteCode((await params).code);
-  const inviter = code ? await getInvitePreview(code) : null;
-  const name = inviter?.name ?? "A friend";
+  const preview = code ? await getInvitePreview(code) : null;
+  const name = preview?.status === "found" ? preview.name : "A friend";
   // Literal paths so the deploy's file tracing bundles both images.
   const [art, mark] = await Promise.all([
     pngDataUrl(readFile(path.join(process.cwd(), "public/friends/invite-og.png"))),

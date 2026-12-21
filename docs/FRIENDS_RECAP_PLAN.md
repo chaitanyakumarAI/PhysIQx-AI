@@ -99,7 +99,19 @@ come later. Assets come from Gemini models (Nano Banana in Google Flow).
   cardio of 20 minutes or more.
 
 **Offline:** the last circle is cached and shown with a note; buttons are
-disabled while offline.
+disabled while offline. The cache is removed on sign-out.
+
+**Review fixes (migration `012_friends_fixes.sql`):**
+- Days count exactly like the streak (a workout with a logged set, finished
+  or ended early, or 20+ minutes of cardio; deleted cardio doesn't count).
+- Each athlete's own time zone decides their "today" and week (remembered
+  when they open their circle; the viewer's zone is the fallback).
+- Privacy switches are enforced: "Share my training days with friends" off
+  shows you as private (unranked, still nudgeable, nudge results never
+  reveal training); "Let people add me with my link" off closes the link.
+- Inbox capped at 20 nudges and 20 plans; limits hold under parallel calls.
+- A shared plan saves as a copy that is never made active, and saving the
+  same share twice replaces the copy.
 
 **Art (Gemini, Nano Banana 3 in Flow, in place):**
 `public/recap/recap-bg.webp` (`RECAP_BACKGROUND` in

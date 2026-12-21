@@ -14,7 +14,7 @@
 -- xp_transactions, (after migration 008) media_items and the
 -- athlete-media bucket, and (after migration 011) the friends tables:
 -- strangers can't see each other, nudge or share; friends see only
--- each other's week.
+-- each other's week; (after 012) the privacy switches hold.
 
 BEGIN;
 
@@ -24,7 +24,18 @@ VALUES
   ('aaaaaaaa-0000-4000-8000-00000000000a', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
    'rls-check-a@example.invalid', '{}', '{"name":"RLS A"}', NOW(), NOW()),
   ('bbbbbbbb-0000-4000-8000-00000000000b', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-   'rls-check-b@example.invalid', '{}', '{"name":"RLS B"}', NOW(), NOW());
+   'rls-check-b@example.invalid', '{}', '{"name":"RLS B"}', NOW(), NOW()),
+  ('cccccccc-0000-4000-8000-00000000000c', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+   'rls-check-c@example.invalid', '{}', '{"name":"RLS C"}', NOW(), NOW()),
+  ('dddddddd-0000-4000-8000-00000000000d', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+   'rls-check-d@example.invalid', '{}', '{"name":"RLS D"}', NOW(), NOW());
+-- C keeps training days private; D has closed their invite link.
+UPDATE profiles SET settings = COALESCE(settings, '{}'::JSONB) || '{"privacyPreferences":{"circle-activity-sharing":false}}'::JSONB
+WHERE id = 'cccccccc-0000-4000-8000-00000000000c';
+UPDATE profiles SET settings = COALESCE(settings, '{}'::JSONB) || '{"privacyPreferences":{"friend-requests":false}}'::JSONB
+WHERE id = 'dddddddd-0000-4000-8000-00000000000d';
+INSERT INTO cardio_logs (user_id, client_ref, source, activity_type, duration_minutes)
+VALUES ('cccccccc-0000-4000-8000-00000000000c', 'gpx:rls-c', 'gpx', 'run', 30);
 
 INSERT INTO sessions (user_id, client_ref, template_name, status, completed_at)
 VALUES ('bbbbbbbb-0000-4000-8000-00000000000b', 'rls-b-workout', 'B workout', 'completed', NOW());
@@ -53,7 +64,9 @@ BEGIN
   IF to_regclass('public.friend_invites') IS NOT NULL THEN
     EXECUTE $sql$
       INSERT INTO friend_invites (user_id, code)
-      VALUES ('bbbbbbbb-0000-4000-8000-00000000000b', 'BBBBRLS2')
+      VALUES ('bbbbbbbb-0000-4000-8000-00000000000b', 'BBBBRLS2'),
+             ('cccccccc-0000-4000-8000-00000000000c', 'CCCCRLS3'),
+             ('dddddddd-0000-4000-8000-00000000000d', 'DDDDRLS4')
     $sql$;
   END IF;
 END $$;
@@ -176,7 +189,21 @@ BEGIN
     ASSERT (SELECT count(*) FROM get_circle('UTC')) = 1, 'remove_friend: B still in A''s circle';
   END IF;
 
-  -- 7. Sanity: A can still use its own data (the checks above aren't vacuous).
+  -- 7. Privacy switches (migration 012), when it's applied.
+  IF to_regclass('public.friend_timezones') IS NOT NULL THEN
+    ASSERT (SELECT count(*) FROM friend_timezones) = 0, 'friend_timezones: A can read time zones';
+    -- C keeps days private: friends see C, but not C's training.
+    ASSERT (SELECT status FROM accept_invite('CCCCRLS3')) = 'added', 'accept_invite: C''s link didn''t work';
+    ASSERT (SELECT shares_days IS FALSE AND days_this_week IS NULL AND trained_today IS NULL AND last_trained_on IS NULL
+            FROM get_circle('UTC') WHERE user_id = 'cccccccc-0000-4000-8000-00000000000c'),
+      'get_circle: C''s private days were shown';
+    ASSERT send_nudge('cccccccc-0000-4000-8000-00000000000c', 'UTC') = 'sent', 'send_nudge: nudging C revealed C''s training';
+    -- D closed their link: no preview, no adding.
+    ASSERT (SELECT count(*) FROM invite_preview('DDDDRLS4')) = 0, 'invite_preview: D''s closed link still previews';
+    ASSERT (SELECT status FROM accept_invite('DDDDRLS4')) = 'closed', 'accept_invite: D''s closed link still works';
+  END IF;
+
+  -- 8. Sanity: A can still use its own data (the checks above aren't vacuous).
   INSERT INTO weigh_ins (user_id, date, weight_kg) VALUES (a, '2026-11-02', 75);
   ASSERT (SELECT count(*) FROM weigh_ins WHERE user_id = a) = 1, 'weigh_ins: A cannot write its own row';
 

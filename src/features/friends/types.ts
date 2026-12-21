@@ -6,7 +6,12 @@ export interface CircleMember {
   isMe: boolean;
   /** Training days a week from onboarding, 1–7. */
   weeklyTarget: number;
-  /** Days trained since Monday, in the viewer's time zone. */
+  /**
+   * False when they keep training days private (Profile › Privacy): the
+   * three fields below are then unknown (0 / false / null), not real.
+   */
+  sharesDays: boolean;
+  /** Days trained since Monday, in their own time zone. */
   daysThisWeek: number;
   trainedToday: boolean;
   /** yyyy-mm-dd, or null when not in the last 90 days. */
@@ -17,7 +22,8 @@ export interface CircleMember {
 }
 
 export interface RankedMember extends CircleMember {
-  rank: number;
+  /** Null for people keeping their days private (they sit at the end). */
+  rank: number | null;
   /** daysThisWeek ÷ weeklyTarget, capped at 1. */
   adherence: number;
 }
@@ -45,5 +51,5 @@ export interface FriendsInbox {
   shares: InboxShare[];
 }
 
-export type AcceptStatus = "added" | "already" | "self" | "not_found" | "full";
+export type AcceptStatus = "added" | "already" | "self" | "not_found" | "full" | "closed";
 export type NudgeResult = "sent" | "not_friends" | "too_soon" | "trained_today" | "week_done" | "limit";

@@ -141,7 +141,10 @@ export async function clearLocalData(): Promise<void> {
   const store = storage();
   if (!store) return;
   for (const key of Object.keys(store)) {
-    if (key.startsWith(CURSOR_PREFIX) || key.startsWith(LAST_PULL_PREFIX)) store.removeItem(key);
+    // The friends circle cache (features/friends) holds friends' names and training days.
+    if (key.startsWith(CURSOR_PREFIX) || key.startsWith(LAST_PULL_PREFIX) || key.startsWith("physiqx-circle:")) {
+      store.removeItem(key);
+    }
   }
 }
 

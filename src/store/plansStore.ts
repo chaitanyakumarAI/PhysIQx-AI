@@ -15,7 +15,8 @@ interface PlansStoreState {
   plans: UserPlan[];
   activePlanId: string | null;
   /** Adds or replaces a plan. The first plan saved becomes active. */
-  savePlan: (plan: UserPlan) => void;
+  /** Adds or replaces a plan; the first plan becomes active unless `activate` is false. */
+  savePlan: (plan: UserPlan, options?: { activate?: boolean }) => void;
   deletePlan: (planId: string) => void;
   setActivePlan: (planId: string) => void;
 }
@@ -30,7 +31,7 @@ export const usePlansStore = create<PlansStoreState>()(
       return {
         plans: [],
         activePlanId: null,
-        savePlan: (plan) => {
+        savePlan: (plan, options) => {
           const before = get().activePlanId;
           set((state) => {
             const exists = state.plans.some((existing) => existing.id === plan.id);
@@ -38,7 +39,7 @@ export const usePlansStore = create<PlansStoreState>()(
               plans: exists
                 ? state.plans.map((existing) => (existing.id === plan.id ? plan : existing))
                 : [...state.plans, plan],
-              activePlanId: state.activePlanId ?? plan.id,
+              activePlanId: options?.activate === false ? state.activePlanId : (state.activePlanId ?? plan.id),
             };
           });
           emitSyncEvent({ type: "planSaved", plan });

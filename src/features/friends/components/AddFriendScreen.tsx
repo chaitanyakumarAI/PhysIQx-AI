@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { Logo } from "@/features/shared/components/Logo";
 import { createClient } from "@/lib/supabase/client";
 import { acceptInvite, FriendsUnavailableError } from "../api/friendsApi";
+import type { InvitePreview } from "../api/invitePreview";
 import { clearPendingInvite, rememberPendingInvite } from "../lib/pendingInvite";
 import { refreshFriends } from "../lib/friendsStore";
 import type { AcceptStatus } from "../types";
@@ -15,7 +16,7 @@ import { MemberAvatar } from "./MemberAvatar";
 export interface AddFriendScreenProps {
   /** Normalized code, or null when the link is malformed. */
   code: string | null;
-  inviter: { name: string; avatarPreset: string | null } | null;
+  preview: InvitePreview;
 }
 
 type Phase = "checking" | "signed-out" | "ready" | "adding" | AcceptStatus | "failed" | "unavailable";
@@ -24,11 +25,14 @@ type Phase = "checking" | "signed-out" | "ready" | "adding" | AcceptStatus | "fa
  * Where an invite link lands. Signed in: one tap adds them. Signed out: the
  * invite is kept on the device and finished after sign-up or log-in.
  */
-export function AddFriendScreen({ code, inviter }: AddFriendScreenProps) {
+export function AddFriendScreen({ code, preview }: AddFriendScreenProps) {
   const [phase, setPhase] = useState<Phase>("checking");
+  // "unknown": the server couldn't be checked, so offer to add anyway.
+  const usable = code !== null && preview.status !== "missing";
+  const inviter = preview.status === "found" ? preview : null;
 
   useEffect(() => {
-    if (!code || !inviter) return;
+    if (!code || !usable) return;
     let live = true;
     void createClient()
       .auth.getSession()
@@ -46,7 +50,7 @@ export function AddFriendScreen({ code, inviter }: AddFriendScreenProps) {
     return () => {
       live = false;
     };
-  }, [code, inviter]);
+  }, [code, usable]);
 
   async function add() {
     if (!code) return;
@@ -65,12 +69,14 @@ export function AddFriendScreen({ code, inviter }: AddFriendScreenProps) {
 
   const name = inviter?.name ?? "Your friend";
   let content: React.ReactNode;
-  if (!code || !inviter) {
+  if (!usable || phase === "not_found" || phase === "closed") {
     content = (
       <>
         <h1 className="font-display text-2xl font-bold">This invite doesn&apos;t work anymore</h1>
         <p className="text-sm text-foreground-secondary">
-          The link may have been reset. Ask your friend to send you a new one.
+          {phase === "closed"
+            ? "Your friend has turned off adding by link. Ask them to turn it on in Profile › Privacy."
+            : "The link may have been reset. Ask your friend to send you a new one."}
         </p>
         <Button asChild fullWidth>
           <Link href="/home">Open PhysIQx</Link>
@@ -81,7 +87,7 @@ export function AddFriendScreen({ code, inviter }: AddFriendScreenProps) {
     const done = phase === "added" || phase === "already";
     content = (
       <>
-        <MemberAvatar preset={inviter.avatarPreset} name={name} size="xl" className="ring-4 ring-brand/30" />
+        <MemberAvatar preset={inviter?.avatarPreset ?? null} name={name} size="xl" className="ring-4 ring-brand/30" />
         <h1 className="font-display text-2xl font-bold">
           {phase === "added"
             ? `You and ${name} are training partners`
@@ -117,7 +123,6 @@ export function AddFriendScreen({ code, inviter }: AddFriendScreenProps) {
         )}
         {phase === "self" && <p className="text-sm">This is your own link. Send it to a friend instead.</p>}
         {phase === "full" && <p className="text-sm">One of your circles is full (30 people).</p>}
-        {phase === "not_found" && <p className="text-sm">This link was just reset. Ask for a new one.</p>}
         {phase === "unavailable" && <p className="text-sm">Friends is almost ready. Try again soon.</p>}
         {(done || phase === "self") && (
           <Button asChild fullWidth size="lg">

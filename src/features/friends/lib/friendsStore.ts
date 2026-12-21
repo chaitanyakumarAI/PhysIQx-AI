@@ -38,11 +38,14 @@ const INITIAL: FriendsState = {
 };
 /** Screens ask on mount; within this window they reuse what's loaded. */
 const FRESH_MS = 30_000;
-const cacheKey = (account: string) => `physiqx-circle:${account}`;
+/** Cleared with the rest of the account's data on sign-out (lib/sync/pullClient). */
+export const CIRCLE_CACHE_PREFIX = "physiqx-circle:";
+const cacheKey = (account: string) => `${CIRCLE_CACHE_PREFIX}${account}`;
 
 let state: FriendsState = INITIAL;
 const listeners = new Set<() => void>();
-let inflight: Promise<void> | null = null;
+/** The request in flight, and whose it is. */
+let inflight: { account: string; promise: Promise<void> } | null = null;
 
 function set(patch: Partial<FriendsState>) {
   state = { ...state, ...patch };
@@ -82,13 +85,16 @@ export function refreshFriends(account: string | null, force = false): Promise<v
   if (!force && state.status === "ready" && state.updatedAt && Date.now() - state.updatedAt < FRESH_MS) {
     return Promise.resolve();
   }
-  if (inflight) return inflight;
+  if (inflight?.account === account) {
+    // A forced refresh (after add or remove) must see the change: run again after this one.
+    return force ? inflight.promise.then(() => refreshFriends(account, true)) : inflight.promise;
+  }
   if (typeof navigator !== "undefined" && !navigator.onLine) {
     set({ status: "offline" });
     return Promise.resolve();
   }
   if (state.status !== "ready") set({ status: "loading" });
-  inflight = Promise.all([fetchCircle(), fetchInbox()])
+  const promise: Promise<void> = Promise.all([fetchCircle(), fetchInbox()])
     .then(([members, inbox]) => {
       if (state.account !== account) return;
       writeCache(account, members);
@@ -100,9 +106,10 @@ export function refreshFriends(account: string | null, force = false): Promise<v
       else set({ status: navigator.onLine ? "error" : "offline" });
     })
     .finally(() => {
-      inflight = null;
+      if (inflight?.promise === promise) inflight = null;
     });
-  return inflight;
+  inflight = { account, promise };
+  return promise;
 }
 
 function subscribe(listener: () => void) {
@@ -179,9 +186,18 @@ export async function dismissNudges(ids: number[]): Promise<void> {
   await markNudgesSeen(ids);
 }
 
+/** Takes the share out of the inbox at once; puts it back if the server didn't hear. */
 export async function answerShare(shareId: string, status: "saved" | "dismissed"): Promise<void> {
+  const share = state.inbox.shares.find((s) => s.id === shareId);
   set({ inbox: { ...state.inbox, shares: state.inbox.shares.filter((s) => s.id !== shareId) } });
-  await respondToShare(shareId, status);
+  try {
+    await respondToShare(shareId, status);
+  } catch (error) {
+    if (share && !state.inbox.shares.some((s) => s.id === shareId)) {
+      set({ inbox: { ...state.inbox, shares: [share, ...state.inbox.shares] } });
+    }
+    throw error;
+  }
 }
 
 export const sendPlanToFriends = (friendIds: string[], plan: unknown) => sharePlan(friendIds, plan);
