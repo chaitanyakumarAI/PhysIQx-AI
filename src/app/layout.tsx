@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import { MotionProvider } from "@/components/providers/MotionProvider";
 import { StoreHydrator } from "@/components/providers/StoreHydrator";
 import { ServiceWorkerRegister } from "@/components/providers/ServiceWorkerRegister";
+import { LaunchIntro } from "@/features/launch-intro/components/LaunchIntro";
+import { INTRO_BOOT } from "@/features/launch-intro/introGate";
 import "../styles/globals.css";
 
 // Fonts ship with the app (npm @fontsource-variable/*, OFL), not fetched
@@ -58,10 +60,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
+    // suppressHydrationWarning: the intro boot script may add data-intro to
+    // <html> before React hydrates.
+    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`} suppressHydrationWarning>
+      <head>
+        {/* First-launch intro: decides before the first paint (introGate.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT }} />
+      </head>
       <body>
         <StoreHydrator />
         <ServiceWorkerRegister />
+        <LaunchIntro />
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

@@ -121,9 +121,10 @@ Still true:
 - The conversational AI Coach (`/coach`) is deferred to a future version:
   the route was removed (the Coach is a rule-based engine, `lib/coachEngine.ts`).
   Don't build a model-backed coach without the user's go-ahead.
-- Mascots appear only in the Kix & Nyra app tour and celebration moments
-  (owner decision 2026-10-15, see docs/MASCOTS.md); elsewhere they stay
-  hidden until the user says otherwise.
+- Mascots appear only in the Kix & Nyra app tour, celebration moments
+  (owner decision 2026-10-15, see docs/MASCOTS.md) and the first-launch
+  intro film (owner decision 2026-12-16, `src/features/launch-intro`);
+  elsewhere they stay hidden until the user says otherwise.
 - Use `/design` screenshots as the visual source of truth for existing
   screens. Do not significantly redesign screens without approval.
 

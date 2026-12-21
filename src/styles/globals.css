@@ -139,3 +139,18 @@
     background-attachment: fixed;
   }
 }
+
+/* Launch intro (features/launch-intro): on a first launch the boot script in
+   <head> sets data-intro="pending" before the first paint. Until the player
+   mounts over it, a flat brand-background cover hides the page, so the
+   screen underneath never flashes. LaunchIntro removes the attribute. */
+html[data-intro="pending"] body {
+  overflow: hidden;
+}
+html[data-intro="pending"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 199; /* one under the player (z-[200]), over everything else */
+  background: var(--color-background);
+}
