@@ -121,8 +121,8 @@ export function InviteSheet({ open, onClose }: { open: boolean; onClose: () => v
               </div>
               {code && (
                 <p className="text-center text-sm text-foreground-secondary">
-                  Together at the gym? Your code is{" "}
-                  <span className="font-display text-base font-bold tracking-widest text-foreground">
+                  Together at the gym? Your code is
+                  <span className="mt-1 block whitespace-nowrap font-display text-lg font-bold tracking-widest text-foreground">
                     {formatInviteCode(code)}
                   </span>
                 </p>
