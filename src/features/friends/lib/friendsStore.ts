@@ -4,16 +4,19 @@ import {
   FriendsUnavailableError,
   acceptInvite,
   fetchCircle,
+  fetchFeed,
   fetchInbox,
   fetchInviteCode,
+  markCheersSeen,
   markNudgesSeen,
   removeFriend,
   resetInviteCode,
   respondToShare,
   sendNudge,
   sharePlan,
+  toggleCheer,
 } from "../api/friendsApi";
-import type { AcceptStatus, CircleMember, FriendsInbox, NudgeResult } from "../types";
+import type { AcceptStatus, CircleMember, FeedPost, FriendsInbox, NudgeResult } from "../types";
 
 export type FriendsStatus = "idle" | "loading" | "ready" | "offline" | "unavailable" | "error";
 
@@ -22,17 +25,20 @@ export interface FriendsState {
   status: FriendsStatus;
   members: CircleMember[];
   inbox: FriendsInbox;
+  /** Milestones from you and your circle, newest first. */
+  feed: FeedPost[];
   inviteCode: string | null;
   /** When the circle was last loaded (ms), from the server or the cache. */
   updatedAt: number | null;
 }
 
-const EMPTY_INBOX: FriendsInbox = { nudges: [], shares: [] };
+const EMPTY_INBOX: FriendsInbox = { nudges: [], shares: [], cheers: [] };
 const INITIAL: FriendsState = {
   account: null,
   status: "idle",
   members: [],
   inbox: EMPTY_INBOX,
+  feed: [],
   inviteCode: null,
   updatedAt: null,
 };
@@ -94,11 +100,11 @@ export function refreshFriends(account: string | null, force = false): Promise<v
     return Promise.resolve();
   }
   if (state.status !== "ready") set({ status: "loading" });
-  const promise: Promise<void> = Promise.all([fetchCircle(), fetchInbox()])
-    .then(([members, inbox]) => {
+  const promise: Promise<void> = Promise.all([fetchCircle(), fetchInbox(), fetchFeed().catch(() => state.feed)])
+    .then(([members, inbox, feed]) => {
       if (state.account !== account) return;
       writeCache(account, members);
-      set({ members, inbox, status: "ready", updatedAt: Date.now() });
+      set({ members, inbox, feed, status: "ready", updatedAt: Date.now() });
     })
     .catch((error: unknown) => {
       if (state.account !== account) return;
@@ -201,3 +207,31 @@ export async function answerShare(shareId: string, status: "saved" | "dismissed"
 }
 
 export const sendPlanToFriends = (friendIds: string[], plan: unknown) => sharePlan(friendIds, plan);
+
+/** Cheers a friend's milestone or takes it back, showing the change at once. */
+export async function cheerPost(key: string): Promise<void> {
+  const flip = (post: FeedPost): FeedPost =>
+    post.key === key
+      ? { ...post, cheeredByMe: !post.cheeredByMe, cheers: post.cheers + (post.cheeredByMe ? -1 : 1) }
+      : post;
+  set({ feed: state.feed.map(flip) });
+  try {
+    const cheered = await toggleCheer(key);
+    // Settle on the server's answer (a second device may have cheered too).
+    set({
+      feed: state.feed.map((post) =>
+        post.key === key && post.cheeredByMe !== cheered
+          ? { ...post, cheeredByMe: cheered, cheers: Math.max(0, post.cheers + (cheered ? 1 : -1)) }
+          : post,
+      ),
+    });
+  } catch (error) {
+    set({ feed: state.feed.map(flip) });
+    throw error;
+  }
+}
+
+export async function dismissCheers(): Promise<void> {
+  set({ inbox: { ...state.inbox, cheers: [] } });
+  await markCheersSeen();
+}

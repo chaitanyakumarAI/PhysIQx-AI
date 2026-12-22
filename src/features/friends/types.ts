@@ -46,10 +46,38 @@ export interface InboxShare {
   plan: unknown;
 }
 
+/** Someone cheered one of your milestones. */
+export interface InboxCheer {
+  key: string;
+  fromId: string;
+  name: string;
+  avatarPreset: string | null;
+  createdAt: string;
+}
+
 export interface FriendsInbox {
   nudges: InboxNudge[];
   shares: InboxShare[];
+  cheers: InboxCheer[];
 }
+
+/** A milestone that posted itself (worked out on the server, migration 013). */
+export type FeedPost = {
+  key: string;
+  userId: string;
+  isMe: boolean;
+  name: string;
+  avatarPreset: string | null;
+  happenedAt: string;
+  cheers: number;
+  cheeredByMe: boolean;
+  /** Up to 3 names, only on your own posts. */
+  cheerNames: string[];
+} & (
+  | { kind: "pr"; lifts: string[] }
+  | { kind: "workouts"; count: number }
+  | { kind: "week"; target: number }
+);
 
 export type AcceptStatus = "added" | "already" | "self" | "not_found" | "full" | "closed";
 export type NudgeResult = "sent" | "not_friends" | "too_soon" | "trained_today" | "week_done" | "limit";

@@ -14,6 +14,7 @@ import { ChallengeModal } from "@/features/compete/components/ChallengeModal";
 import { ClimbingCard } from "@/features/compete/components/ClimbingCard";
 import { LeaderboardRow } from "@/features/compete/components/LeaderboardRow";
 import { WeeklyChallengeCard } from "@/features/compete/components/WeeklyChallengeCard";
+import { CircleFeed } from "@/features/friends/components/CircleFeed";
 import { CircleSection } from "@/features/friends/components/CircleSection";
 import { CircleSignInCard } from "@/features/friends/components/CircleSignInCard";
 import { FriendsInboxCard } from "@/features/friends/components/FriendsInboxCard";
@@ -79,9 +80,14 @@ export function CompeteScreen({
           </m.div>
 
           {signedIn ? (
-            <m.div variants={fadeInUp}>
-              <CircleSection />
-            </m.div>
+            <>
+              <m.div variants={fadeInUp}>
+                <CircleSection />
+              </m.div>
+              <m.div variants={fadeInUp}>
+                <CircleFeed />
+              </m.div>
+            </>
           ) : (
             <>
               <m.div variants={fadeInUp}>

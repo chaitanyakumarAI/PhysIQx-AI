@@ -19,6 +19,7 @@ export const WHATS_NEW_NOTES: WhatsNewNote[] = [
     lines: [
       "Add a training partner with your link and see each other's week on Compete.",
       "Nudge a friend on the days that count, and send them your plans.",
+      "PRs and full weeks post themselves to your circle. Tap Cheer to cheer a friend on.",
       "Your December recap is on Home.",
     ],
     link: { label: "Open Compete", href: "/compete" },

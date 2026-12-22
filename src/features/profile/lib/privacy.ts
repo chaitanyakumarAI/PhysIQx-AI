@@ -27,8 +27,9 @@ export const PRIVACY_PREFERENCES: PrivacyPreference[] = [
   },
   {
     id: "circle-activity-sharing",
-    label: "Share my training days with friends",
-    description: "Friends see which days you trained this week. Off: you show as private, and can still be nudged.",
+    label: "Share my training with friends",
+    description:
+      "Friends see which days you trained and your milestones (never weights). Off: you show as private, and can still be nudged.",
   },
   {
     id: "friend-requests",

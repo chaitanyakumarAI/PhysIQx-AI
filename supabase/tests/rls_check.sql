@@ -14,7 +14,8 @@
 -- xp_transactions, (after migration 008) media_items and the
 -- athlete-media bucket, and (after migration 011) the friends tables:
 -- strangers can't see each other, nudge or share; friends see only
--- each other's week; (after 012) the privacy switches hold.
+-- each other's week; (after 012) the privacy switches hold; (after 013)
+-- cheers can't be forged and the feed shows only you and your friends.
 
 BEGIN;
 
@@ -201,6 +202,27 @@ BEGIN
     -- D closed their link: no preview, no adding.
     ASSERT (SELECT count(*) FROM invite_preview('DDDDRLS4')) = 0, 'invite_preview: D''s closed link still previews';
     ASSERT (SELECT status FROM accept_invite('DDDDRLS4')) = 'closed', 'accept_invite: D''s closed link still works';
+  END IF;
+
+  -- 7b. Milestone feed and Cheer (migration 013), when it's applied.
+  IF to_regclass('public.cheers') IS NOT NULL THEN
+    ASSERT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(get_circle_feed('UTC')) e WHERE e->>'user_id' = b::TEXT),
+      'get_circle_feed: a stranger''s milestones are in A''s feed';
+    BEGIN
+      INSERT INTO cheers (milestone_key, from_user, to_user) VALUES ('workouts:' || b::TEXT || ':1', a, b);
+      RAISE EXCEPTION 'cheers: A could insert a cheer directly';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    BEGIN
+      PERFORM toggle_cheer('workouts:' || b::TEXT || ':1');
+      RAISE EXCEPTION 'toggle_cheer: A could cheer a stranger';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    BEGIN
+      PERFORM toggle_cheer('workouts:cccccccc-0000-4000-8000-00000000000c:1');
+      RAISE EXCEPTION 'toggle_cheer: A could cheer C, who keeps training private';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
   END IF;
 
   -- 8. Sanity: A can still use its own data (the checks above aren't vacuous).

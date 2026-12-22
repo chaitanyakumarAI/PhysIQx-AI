@@ -127,3 +127,25 @@ set back to null (or the file removed) and the screens still work.
 - 011 is applied by the owner, the RLS checks pass, and two test accounts
   have connected, nudged and shared a plan in the preview.
 - Everything is checked on a 375 px screen, with no console errors.
+
+## Milestone feed and Cheer (item 4, shipped 2026-12-22)
+
+- **Migration 013** adds `cheers` and `get_circle_feed`, `toggle_cheer`,
+  `mark_cheers_seen`, and puts cheers in `get_friends_inbox`.
+- **Posts are derived, not stored.** The server works them out from the
+  workout ledger each time, so nobody can post a fake PR and there is no
+  backfill. Kinds:
+  - `pr`: beat an earlier best e1RM on a lift (Epley, reps capped at 10, the
+    app's PR rule; a first log is a baseline). Lift names only, never weights.
+  - `workouts`: the 1st, 5th, 10th, 25th, then every 50th workout.
+  - `week`: the day an athlete reached their weekly target.
+- Last 7 days, newest 30, from you and friends who share their training
+  (the "Share my training with friends" switch now covers milestones too).
+- **Cheer** is the only reaction, one per person per post, and it can be taken
+  back. 200 cheers a day each. Nobody can cheer their own posts or a
+  private friend's.
+- You see who cheered: up to 3 names under your own posts, plus one
+  "X and N others cheered you on" line in the inbox until you tap Nice.
+- Checks: `supabase/tests/feed_check.sql` (behaviour) and section 7b of
+  `rls_check.sql` (access). Both passed on the live project; nothing was left behind.
+- Not in beta: comments, view counts, "Try this program" on program posts.

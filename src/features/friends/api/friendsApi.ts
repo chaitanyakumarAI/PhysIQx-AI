@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
-import type { AcceptStatus, CircleMember, FriendsInbox, NudgeResult } from "../types";
+import type { AcceptStatus, CircleMember, FeedPost, FriendsInbox, NudgeResult } from "../types";
 
 /** The friends functions aren't on the server yet (migration 011 not applied). */
 export class FriendsUnavailableError extends Error {
@@ -68,6 +68,8 @@ export async function fetchCircle(): Promise<CircleMember[]> {
 interface InboxPayload {
   nudges: { id: number; from_id: string; name: string; avatar_preset: string | null; created_at: string }[];
   shares: { id: string; from_id: string; name: string; avatar_preset: string | null; created_at: string; plan: unknown }[];
+  /** Absent before migration 013. */
+  cheers?: { key: string; from_id: string; name: string; avatar_preset: string | null; created_at: string }[];
 }
 
 export async function fetchInbox(): Promise<FriendsInbox> {
@@ -88,8 +90,69 @@ export async function fetchInbox(): Promise<FriendsInbox> {
       createdAt: s.created_at,
       plan: s.plan,
     })),
+    cheers: (data?.cheers ?? []).map((c) => ({
+      key: c.key,
+      fromId: c.from_id,
+      name: c.name,
+      avatarPreset: c.avatar_preset,
+      createdAt: c.created_at,
+    })),
   };
 }
+
+export interface FeedRow {
+  key: string;
+  user_id: string;
+  is_me: boolean;
+  name: string;
+  avatar_preset: string | null;
+  kind: string;
+  detail: Record<string, unknown> | null;
+  happened_at: string;
+  cheers: number;
+  cheered_by_me: boolean;
+  cheer_names: unknown;
+}
+
+/** Feed rows the app understands; unknown kinds (from a newer server) are skipped. */
+export function parseFeed(rows: FeedRow[]): FeedPost[] {
+  const posts: FeedPost[] = [];
+  for (const row of rows) {
+    const base = {
+      key: row.key,
+      userId: row.user_id,
+      isMe: row.is_me,
+      name: row.name,
+      avatarPreset: row.avatar_preset,
+      happenedAt: row.happened_at,
+      cheers: Number(row.cheers) || 0,
+      cheeredByMe: Boolean(row.cheered_by_me),
+      cheerNames: Array.isArray(row.cheer_names) ? row.cheer_names.filter((n): n is string => typeof n === "string") : [],
+    };
+    const detail = row.detail ?? {};
+    if (row.kind === "pr" && Array.isArray(detail.lifts)) {
+      posts.push({ ...base, kind: "pr", lifts: detail.lifts.filter((l): l is string => typeof l === "string") });
+    } else if (row.kind === "workouts" && typeof detail.count === "number") {
+      posts.push({ ...base, kind: "workouts", count: detail.count });
+    } else if (row.kind === "week" && typeof detail.target === "number") {
+      posts.push({ ...base, kind: "week", target: detail.target });
+    }
+  }
+  return posts;
+}
+
+/** The circle's milestones; empty until migration 013 is applied. */
+export async function fetchFeed(): Promise<FeedPost[]> {
+  try {
+    return parseFeed((await rpc<FeedRow[] | null>("get_circle_feed", { p_tz: viewerTimeZone() })) ?? []);
+  } catch (error) {
+    if (error instanceof FriendsUnavailableError) return [];
+    throw error;
+  }
+}
+
+export const toggleCheer = (key: string) => rpc<boolean>("toggle_cheer", { p_key: key });
+export const markCheersSeen = () => rpc<null>("mark_cheers_seen");
 
 export const fetchInviteCode = () => rpc<string>("my_invite_code");
 export const resetInviteCode = () => rpc<string>("reset_invite_code");
