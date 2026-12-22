@@ -40,6 +40,8 @@ export const profileSnapshotSchema = z
       preferences: z.object({
         trackRpe: z.boolean(),
         showGhostSuggestions: z.boolean(),
+        // Optional: snapshots from before the ghost race lack it.
+        raceLastTime: z.boolean().optional(),
         autoRestTimer: z.boolean(),
         showMascots: z.boolean(),
         showAiInsights: z.boolean(),

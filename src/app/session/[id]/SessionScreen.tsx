@@ -12,9 +12,11 @@ import { iconSize } from "@/constants/icons";
 import { WorkoutComplete } from "@/features/celebration/components/WorkoutComplete";
 import { DifficultySuggestion } from "@/features/session/components/DifficultySuggestion";
 import { ExerciseSessionCard } from "@/features/session/components/ExerciseSessionCard";
+import { GhostRaceBar } from "@/features/session/components/GhostRaceBar";
 import { SessionTimer } from "@/features/session/components/SessionTimer";
 import { useElapsedSeconds } from "@/features/session/hooks/useElapsedSeconds";
 import { computeSessionProgress, computeSessionVolume } from "@/features/session/lib/derive";
+import { findGhost, raceResultLine } from "@/features/session/lib/ghostRace";
 import type { SessionSetup } from "@/features/session/api/getSessionSetup";
 import "@/lib/sync/syncClient";
 import { mockExercises } from "@/data/exercises";
@@ -24,6 +26,7 @@ import { buildPlanDayLaunch, planDayMissionId } from "@/lib/workoutPlan";
 import { usePlansStore } from "@/store/plansStore";
 import { useProfileStore } from "@/store/profileStore";
 import type { UserPlan } from "@/types/plan";
+import type { TopSet } from "@/types/workoutSession";
 import { useSessionStore } from "@/store/sessionStore";
 
 export interface SessionScreenProps {
@@ -57,16 +60,18 @@ export function SessionScreen({ missionId, setup }: SessionScreenProps) {
     finishSession,
     clearSession,
   } = useSessionStore();
+  // Older synced settings lack the switch: on unless turned off.
+  const raceLastTime = useProfileStore((state) => state.preferences?.raceLastTime !== false);
 
   // Ghost of the previous performance per exercise — the newest history
   // entry that has a top set for it ("beat this" is the whole game).
-  function lastTimeFor(exerciseId: string): string | undefined {
+  function lastTopFor(exerciseId: string): TopSet | undefined {
     for (let index = history.length - 1; index >= 0; index--) {
       if (history[index]!.id === session?.id) continue;
       const top = history[index]!.topSets.find(
         (topSet) => topSet.exerciseId === exerciseId,
       );
-      if (top) return `Last time: ${top.weightKg} kg × ${top.reps}`;
+      if (top) return top;
     }
     return undefined;
   }
@@ -157,6 +162,14 @@ export function SessionScreen({ missionId, setup }: SessionScreenProps) {
       : elapsedSeconds;
     // The ledger entry is the source of truth for what was earned.
     const summary = history.find((entry) => entry.id === session.id);
+    const finishedGhost = raceLastTime ? findGhost(history, session.missionId, session.id) : null;
+    const raceLine =
+      finishedGhost && summary
+        ? raceResultLine(
+            finishedGhost,
+            finishedGhost.metric === "kg" ? summary.totalVolumeKg : summary.setsCompleted,
+          )
+        : null;
 
     return (
       <PageContainer withBottomNav={false}>
@@ -165,6 +178,7 @@ export function SessionScreen({ missionId, setup }: SessionScreenProps) {
           summary={summary}
           durationSeconds={durationSeconds}
           volumeKg={summary?.totalVolumeKg ?? computeSessionVolume(session)}
+          raceLine={raceLine}
           onDone={handleDone}
         />
       </PageContainer>
@@ -172,6 +186,7 @@ export function SessionScreen({ missionId, setup }: SessionScreenProps) {
   }
 
   const progress = computeSessionProgress(session);
+  const ghost = raceLastTime ? findGhost(history, session.missionId, session.id) : null;
 
   return (
     <PageContainer withBottomNav={false}>
@@ -194,6 +209,12 @@ export function SessionScreen({ missionId, setup }: SessionScreenProps) {
         <p className="text-xs font-semibold tabular-nums text-foreground-secondary">
           {progress.completedSets} of {progress.totalSets} sets
         </p>
+        {ghost && (
+          <GhostRaceBar
+            ghost={ghost}
+            current={ghost.metric === "kg" ? computeSessionVolume(session) : progress.completedSets}
+          />
+        )}
       </div>
 
       <DifficultySuggestion />
@@ -205,7 +226,8 @@ export function SessionScreen({ missionId, setup }: SessionScreenProps) {
             exercise={exercise}
             restSeconds={exercise.restSeconds}
             unit="kg"
-            lastTime={lastTimeFor(exercise.exerciseId)}
+            lastTop={lastTopFor(exercise.exerciseId)}
+            raceLastTime={raceLastTime}
             suggest={exercise.suggest}
             onLogSet={(setId, patch) => logSet(exercise.exerciseId, setId, patch)}
             onToggleSetCompleted={(setId, ghost) =>

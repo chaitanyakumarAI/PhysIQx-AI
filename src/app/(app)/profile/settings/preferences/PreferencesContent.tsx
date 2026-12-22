@@ -32,6 +32,11 @@ const workoutLoggingPrefs: PreferenceItem[] = [
     description: "Ghost-fill predicted target weight and reps from previous sessions as placeholder hints in set inputs.",
   },
   {
+    id: "raceLastTime",
+    label: "Race Last Time",
+    description: "When you repeat a workout, a bar races your last run of it, and lifts you beat are marked.",
+  },
+  {
     id: "autoRestTimer",
     label: "Auto-Start Rest Timer",
     description: "Automatically begin the rest countdown when you mark a set as complete.",

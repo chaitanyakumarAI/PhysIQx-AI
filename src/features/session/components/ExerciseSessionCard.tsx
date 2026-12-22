@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Dumbbell } from "lucide-react";
+import { Check, Plus, Dumbbell } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { iconSize } from "@/constants/icons";
@@ -10,14 +10,17 @@ import { RestTimer } from "./RestTimer";
 import { SetRow } from "./SetRow";
 import { ExercisePlateModal } from "./ExercisePlateModal";
 import type { CompletionResult, SetValues } from "@/features/session/lib/setValidation";
-import type { SessionExercise } from "@/types/workoutSession";
+import { beatsTopSet } from "@/features/session/lib/ghostRace";
+import type { SessionExercise, TopSet } from "@/types/workoutSession";
 
 export interface ExerciseSessionCardProps {
   exercise: SessionExercise;
   restSeconds: number;
   unit: string;
-  /** Ghost of the previous performance, e.g. "Last time: 60 kg × 8". */
-  lastTime?: string;
+  /** Last time's top set for this exercise, shown as "Last time: 60 kg × 8". */
+  lastTop?: Pick<TopSet, "weightKg" | "reps">;
+  /** Mark the line "Beaten" once a set today tops it (the ghost race). */
+  raceLastTime?: boolean;
   /** Progressive overload suggestion — ghost-fills weight/reps inputs. */
   suggest?: { weightKg: number; reps: number } | null;
   onLogSet: (setId: string, patch: { weight?: number | null; reps?: number | null; rpe?: number | null }) => void;
@@ -36,7 +39,8 @@ export function ExerciseSessionCard({
   exercise,
   restSeconds,
   unit,
-  lastTime,
+  lastTop,
+  raceLastTime = false,
   suggest,
   onLogSet,
   onToggleSetCompleted,
@@ -58,6 +62,7 @@ export function ExerciseSessionCard({
 
   const isBarbell = exercise.equipment === "barbell";
   const suggestion = preferences.showGhostSuggestions ? suggest : null;
+  const beaten = !!lastTop && raceLastTime && exercise.sets.some((set) => beatsTopSet(lastTop, set));
 
   /**
    * What an empty row shows (and completes with): the load already used on
@@ -93,8 +98,18 @@ export function ExerciseSessionCard({
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-col min-w-0">
           <h3 className="font-semibold truncate">{exercise.exerciseName}</h3>
-          {lastTime && (
-            <p className="text-xs text-foreground-secondary">{lastTime}</p>
+          {lastTop && (
+            <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-foreground-secondary">
+              <span className="whitespace-nowrap">
+                Last time: {lastTop.weightKg} kg × {lastTop.reps}
+              </span>
+              {beaten && (
+                <span className="inline-flex items-center gap-0.5 font-semibold text-brand">
+                  <Check size={12} aria-hidden />
+                  Beaten
+                </span>
+              )}
+            </p>
           )}
         </div>
         {isBarbell && (

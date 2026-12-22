@@ -149,3 +149,25 @@ set back to null (or the file removed) and the screens still work.
 - Checks: `supabase/tests/feed_check.sql` (behaviour) and section 7b of
   `rls_check.sql` (access). Both passed on the live project; nothing was left behind.
 - Not in beta: comments, view counts, "Try this program" on program posts.
+
+## Item 5: Iron 12, monthly stamp, ghost race (owner decisions 2026-12-22)
+
+Built in this order, each shown to the owner before the next.
+
+1. **Ghost race** (shipped first). Repeating a workout races your newest
+   finished run of the same workout (same missionId): a bar under the
+   timer fills toward last run's volume (or sets, for bodyweight days);
+   "Last time" lines get a "Beaten" tick when a set tops last time's top
+   set on estimated 1RM; the finish screen says "You beat last time by
+   N kg" or "N kg short of last time. Still counts." Local only
+   (`features/session/lib/ghostRace.ts`), switch "Race Last Time" in
+   Preferences (on by default).
+2. **Monthly stamp.** Each calendar month has a themed stamp, earned by
+   completing **8 weekly quests** whose done date falls in that month.
+   Derived from the ledger like quests; a missed month stays sealed.
+   Art from Gemini as PNG: December and January first for approval.
+3. **Iron 12** (the owner named it). Opt-in, 12 weeks from the Monday you
+   join. A week counts when you hit your weekly training goal (same rule
+   as the feed's full-week post). Finish by completing **10 of the 12
+   weeks**. Home card, a shareable "Week N done" card, and feed posts
+   for friends (needs migration 014).

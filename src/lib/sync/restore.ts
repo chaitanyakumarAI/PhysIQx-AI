@@ -5,6 +5,7 @@ import { summarize } from "@/features/session/lib/summarize";
 import { cardioActivitySchema } from "@/lib/cardio/cardioSchema";
 import { localIsoFromTimestamp } from "@/lib/dates";
 import { userPlanSchema } from "@/lib/planSchema";
+import { DEFAULT_USER_PREFERENCES } from "@/store/profileStore";
 import { HISTORY_LIMIT } from "@/store/sessionStore";
 import type { CardioActivity } from "@/types/cardio";
 import type { WeighIn } from "@/types/ledger";
@@ -392,7 +393,9 @@ export function profilePatch(
 
   const settings = valid(snapshotShape.settings, server.settings);
   if (settings && !pendingLocalChange) {
-    if (!same(settings.preferences, local.preferences)) patch.profile.preferences = settings.preferences;
+    // Defaults fill switches added after the snapshot was saved.
+    const preferences = { ...DEFAULT_USER_PREFERENCES, ...settings.preferences };
+    if (!same(preferences, local.preferences)) patch.profile.preferences = preferences;
     if (!same(settings.notificationPreferences, local.notificationPreferences)) {
       patch.profile.notificationPreferences = settings.notificationPreferences;
     }

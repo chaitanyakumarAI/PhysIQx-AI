@@ -57,6 +57,8 @@ export interface UserPreferences {
   trackRpe: boolean;
   /** Ghost-fill suggested weight and reps from previous sessions as placeholder hints. */
   showGhostSuggestions: boolean;
+  /** Race your last run of the same workout (the ghost race bar and "Beaten" ticks). */
+  raceLastTime: boolean;
   /** Automatically start the rest countdown timer when a set is marked complete. */
   autoRestTimer: boolean;
   /** Kept for persisted-state compatibility; mascots are hidden app-wide. */
@@ -70,6 +72,7 @@ export interface UserPreferences {
 export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   trackRpe: false,
   showGhostSuggestions: true,
+  raceLastTime: true,
   autoRestTimer: true,
   showMascots: true,
   showAiInsights: true,

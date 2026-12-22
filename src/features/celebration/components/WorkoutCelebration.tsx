@@ -12,6 +12,7 @@ import { xpSourceLabels } from "@/lib/gamification/progression";
 import { useProfileStore } from "@/store/profileStore";
 import { celebrationLine, type WorkoutCelebration as Celebration } from "../lib/celebration";
 import { BadgeReveal, REVEAL_STAGGER } from "./BadgeReveal";
+import { RaceLine } from "./RaceLine";
 import { CastReaction } from "./CastReaction";
 import { CountUp } from "./CountUp";
 import { LevelMeter } from "./LevelMeter";
@@ -27,6 +28,8 @@ export interface WorkoutCelebrationProps {
   /** The session id — varies the quiet-day line. */
   seed: string;
   stats: StatEntry[];
+  /** The ghost race result line, when this workout had a last run to race. */
+  raceLine?: string | null;
   share: { durationSeconds: number; volumeKg: number };
   onDone: () => void;
 }
@@ -38,7 +41,7 @@ export interface WorkoutCelebrationProps {
  * once; reduced motion shows it all at once from the start. Done is always
  * reachable.
  */
-export function WorkoutCelebration({ celebration, title, seed, stats, share, onDone }: WorkoutCelebrationProps) {
+export function WorkoutCelebration({ celebration, title, seed, stats, raceLine = null, share, onDone }: WorkoutCelebrationProps) {
   const reducedMotion = useReducedMotion() ?? false;
   const effects = useProfileStore((state) => state.preferences?.celebrationEffects ?? true);
   const showCast = useProfileStore((state) => state.preferences?.showMascots ?? true);
@@ -225,6 +228,7 @@ export function WorkoutCelebration({ celebration, title, seed, stats, share, onD
 
       <m.div {...fadeIn(STAGE.cast)} className="mt-6">
         <StatChipRow stats={stats} />
+        {raceLine && <RaceLine text={raceLine} className="mt-3" />}
       </m.div>
 
       <div className="sticky bottom-0 mt-6 flex gap-2 bg-gradient-to-t from-background via-background to-transparent pb-[max(1rem,env(safe-area-inset-bottom))] pt-6">
