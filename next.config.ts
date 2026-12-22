@@ -40,6 +40,10 @@ const securityHeaders = [
 
 const baseConfig: NextConfig = {
   poweredByHeader: false,
+  // The invite link preview reads these from disk; public/ isn't in server bundles by default.
+  outputFileTracingIncludes: {
+    "/add/**/*": ["./public/friends/invite-og.png", "./public/brand/logo-mark.png"],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
