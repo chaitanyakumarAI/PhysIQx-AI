@@ -10,14 +10,17 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { iconSize } from "@/constants/icons";
 import { DemoBanner } from "@/features/shared/components/DemoBanner";
 import { categoryLabels, type CollectionCategory } from "@/lib/gamification/catalog";
+import { type MonthStamp } from "@/lib/gamification/stamps";
 import type { CollectibleState } from "@/lib/gamification/progression";
 import { cn } from "@/lib/utils";
+import { useMonthlyStamps } from "../hooks/useMonthlyStamps";
 import { useProgression } from "../hooks/useProgression";
 import { groupFamilies, type FamilyGroup } from "../lib/groups";
 import { CollectibleSheet, type SheetSubject } from "./CollectibleSheet";
 import { LevelCard } from "./LevelCard";
 import { accentFor } from "../lib/materials";
 import { CollectibleBadge } from "./CollectibleBadge";
+import { StampSeal } from "./StampSeal";
 
 type Filter = "all" | CollectionCategory;
 
@@ -69,6 +72,12 @@ function Tile({
   );
 }
 
+function stampSublabel(stamp: MonthStamp): string {
+  if (stamp.status === "earned") return "Earned";
+  if (stamp.status === "sealed") return "Missed";
+  return `${stamp.progress} of ${stamp.target} quests`;
+}
+
 function itemSublabel(item: CollectibleState): string {
   if (item.status === "earned") return item.tierLabel ? `${item.tierLabel} earned` : "Earned";
   if (item.status === "sealed") return item.hint ?? "Sealed";
@@ -81,6 +90,7 @@ function itemSublabel(item: CollectibleState): string {
  */
 export function CollectionScreen() {
   const progression = useProgression();
+  const stamps = useMonthlyStamps();
   const [filter, setFilter] = useState<Filter>("all");
   const [subject, setSubject] = useState<SheetSubject | null>(null);
 
@@ -131,6 +141,25 @@ export function CollectionScreen() {
         selectedId={filter}
         onSelect={(id) => setFilter(id as Filter)}
       />
+
+      {filter === "all" && stamps.length > 0 && (
+        <Section title="Monthly stamps">
+          <ul className="grid grid-cols-3 gap-2.5">
+            {stamps.map((stamp) => (
+              <li
+                key={stamp.month}
+                className="flex flex-col items-center gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.02] px-2 pb-3 pt-4 text-center"
+              >
+                <StampSeal stamp={stamp} size={64} />
+                <span className="text-[13px] font-semibold leading-tight">{stamp.theme.name}</span>
+                <span className="text-[11px] leading-snug text-foreground-secondary">
+                  {stamp.label} · {stampSublabel(stamp)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       {visibleFamilies.length > 0 && (
         <Section title="Badge families">

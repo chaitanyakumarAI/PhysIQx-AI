@@ -1,4 +1,5 @@
 import { questXpEvents } from "./quests";
+import { stampXpEvents } from "./stamps";
 import type { Ledger } from "@/types/ledger";
 import { daysBetweenIso } from "../dates";
 import { detectRecentPRs } from "../prEngine";
@@ -44,7 +45,7 @@ export const xpSourceLabels: Record<XpSource, string> = {
   perfectWeeks: "Perfect weeks",
   setup: "Setup bonus",
   collection: "Collection",
-  quests: "Weekly quests",
+  quests: "Quests & stamps",
 };
 
 interface XpEvent {
@@ -119,7 +120,8 @@ function activityXp(ledger: Ledger, metrics: MetricTable, todayIso: string): XpE
     lastPaidWeighIn = entry.date;
   }
 
-  for (const event of questXpEvents(ledger, todayIso)) {
+  // Monthly stamps are earned with quests, so their XP sits with them.
+  for (const event of [...questXpEvents(ledger, todayIso), ...stampXpEvents(ledger, todayIso)]) {
     events.push({ date: event.date, source: "quests", amount: event.amount });
   }
 
