@@ -171,3 +171,20 @@ Built in this order, each shown to the owner before the next.
    as the feed's full-week post). Finish by completing **10 of the 12
    weeks**. Home card, a shareable "Week N done" card, and feed posts
    for friends (needs migration 014).
+
+### Stamp art (Gemini, Nano Banana 3 in Flow: 1:1, 2K, transparent)
+
+December and January are in `public/stamps/12.webp` and `01.webp`. The
+other ten use the same template with only the emblem line changed, so the
+set matches. Cut out with the largest-blob script (it drops the
+generator's corner sparkle), trimmed, 512 px WebP.
+
+> Collectible monthly stamp badge for a dark premium fitness app, game-UI
+> collectible render, perfectly centered, front-facing, filling about 85% of
+> the square frame. Shape: a round medallion with a scalloped, perforated
+> postage-stamp edge all the way around, made of brushed dark gunmetal with
+> crisp bevels, a raised polished inner rim, and a bold embossed central
+> emblem in glowing translucent enamel. Emblem: **[month emblem and
+> colours]**. Theme: **[name]**. Soft studio lighting, sharp detail, clean
+> silhouette. Transparent background, no shadow, no floor, no gradient. No
+> text, no letters, no numbers, no watermark, no logo.

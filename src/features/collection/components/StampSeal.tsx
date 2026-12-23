@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const STATUS_STYLE: Record<MonthStamp["status"], string> = {
   earned: "",
-  "in-progress": "opacity-70 grayscale-[60%]",
+  "in-progress": "opacity-85 grayscale-[30%]",
   sealed: "opacity-35 grayscale",
 };
 

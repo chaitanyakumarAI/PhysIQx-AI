@@ -22,7 +22,7 @@ export interface StampTheme {
 
 /** One theme per calendar month (1–12); the same theme comes back each year. */
 export const STAMP_THEMES: Record<number, StampTheme> = {
-  1: { name: "Fresh Start", art: null },
+  1: { name: "Fresh Start", art: "/stamps/01.webp" },
   2: { name: "Strong Heart", art: null },
   3: { name: "Holi Colours", art: null },
   4: { name: "Spring Bloom", art: null },
@@ -33,7 +33,7 @@ export const STAMP_THEMES: Record<number, StampTheme> = {
   9: { name: "Harvest Moon", art: null },
   10: { name: "Dandiya Nights", art: null },
   11: { name: "Diwali Lights", art: null },
-  12: { name: "Winter Iron", art: null },
+  12: { name: "Winter Iron", art: "/stamps/12.webp" },
 };
 
 export type StampStatus = "earned" | "in-progress" | "sealed";
