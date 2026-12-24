@@ -30,7 +30,7 @@ export function RangeSelector({ value, onChange, className }: RangeSelectorProps
             aria-pressed={selected}
             onClick={() => onChange(range)}
             className={cn(
-              "rounded-full px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60",
+              "touch-target rounded-full px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60",
               selected
                 ? "bg-brand/15 text-brand"
                 : "text-foreground-secondary hover:text-foreground",

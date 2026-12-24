@@ -1,0 +1,66 @@
+{
+  "packageId": "com.physiqx.app",
+  "host": "phys-iq-x-ai.vercel.app",
+  "name": "PhysIQx",
+  "launcherName": "PhysIQx",
+  "display": "standalone",
+  "themeColor": "#0A0D0B",
+  "themeColorDark": "#0A0D0B",
+  "navigationColor": "#0A0D0B",
+  "navigationColorDark": "#0A0D0B",
+  "navigationDividerColor": "#0A0D0B",
+  "navigationDividerColorDark": "#0A0D0B",
+  "backgroundColor": "#0A0D0B",
+  "enableNotifications": false,
+  "startUrl": "/home",
+  "iconUrl": "https://phys-iq-x-ai.vercel.app/icon-512.png",
+  "maskableIconUrl": "https://phys-iq-x-ai.vercel.app/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "physiqx"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Today's workout",
+      "shortName": "Workout",
+      "url": "https://phys-iq-x-ai.vercel.app/train",
+      "chosenIconUrl": "https://phys-iq-x-ai.vercel.app/icon-192.png"
+    },
+    {
+      "name": "Log cardio",
+      "shortName": "Cardio",
+      "url": "https://phys-iq-x-ai.vercel.app/train/cardio",
+      "chosenIconUrl": "https://phys-iq-x-ai.vercel.app/icon-192.png"
+    },
+    {
+      "name": "Insights",
+      "shortName": "Insights",
+      "url": "https://phys-iq-x-ai.vercel.app/insights",
+      "chosenIconUrl": "https://phys-iq-x-ai.vercel.app/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://phys-iq-x-ai.vercel.app/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://phys-iq-x-ai.vercel.app/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}

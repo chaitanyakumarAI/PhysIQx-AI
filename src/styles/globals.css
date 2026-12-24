@@ -83,6 +83,23 @@
 /* Character tour stage cuts (public/mascots/stage/) are renders on
    near-black: their edges dissolve so the characters rise out of the stage
    floor. Kix stands on it; Nyra emerges from the dark (MASCOTS.md). */
+/* Small pills keep their look but get a 44px tap area (Android's
+   accessibility scanner flags anything under 48dp; 44px is our minimum,
+   docs/UI_Guideliness.md). The pseudo-element is part of the button, so
+   taps on it count; it never shrinks a target that is already bigger. */
+@utility touch-target {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
 @utility cast-fade {
   mask-image:
     linear-gradient(to bottom, transparent, #000 16%),
@@ -115,6 +132,19 @@
 @layer base {
   html {
     color-scheme: dark;
+    /* Installed on Android (home screen or the Play Store app) this is an
+       app, not a page: no pull-to-refresh reload in the middle of a set, and
+       no blue flash on every tap (focus rings still show for keyboards). */
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* A long press on a control shouldn't select its label. */
+  button,
+  [role="button"],
+  nav a {
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   /* All numeric inputs in the app are custom-designed (set logging, goals) —

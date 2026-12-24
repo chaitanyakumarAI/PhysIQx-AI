@@ -98,7 +98,7 @@ export function HistoryContent() {
             type="button"
             onClick={() => setFilter("all")}
             className={cn(
-              "px-3 py-1 rounded-full text-xs font-semibold transition-colors",
+              "touch-target px-3 py-1 rounded-full text-xs font-semibold transition-colors",
               filter === "all" ? "bg-brand text-background" : "bg-surface-elevated text-foreground-secondary hover:text-foreground"
             )}
           >
@@ -108,7 +108,7 @@ export function HistoryContent() {
             type="button"
             onClick={() => setFilter("completed")}
             className={cn(
-              "px-3 py-1 rounded-full text-xs font-semibold transition-colors",
+              "touch-target px-3 py-1 rounded-full text-xs font-semibold transition-colors",
               filter === "completed" ? "bg-brand text-background" : "bg-surface-elevated text-foreground-secondary hover:text-foreground"
             )}
           >
@@ -118,7 +118,7 @@ export function HistoryContent() {
             type="button"
             onClick={() => setFilter("strength")}
             className={cn(
-              "px-3 py-1 rounded-full text-xs font-semibold transition-colors",
+              "touch-target px-3 py-1 rounded-full text-xs font-semibold transition-colors",
               filter === "strength" ? "bg-brand text-background" : "bg-surface-elevated text-foreground-secondary hover:text-foreground"
             )}
           >

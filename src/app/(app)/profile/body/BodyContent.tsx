@@ -163,7 +163,7 @@ export function BodyContent() {
                   key={angle}
                   type="button"
                   onClick={() => setScanAngle(angle)}
-                  className={`rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+                  className={`touch-target rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wider transition-colors ${
                     scanAngle === angle
                       ? "bg-brand text-black font-bold shadow-sm"
                       : "text-foreground-secondary hover:text-foreground"
@@ -180,7 +180,7 @@ export function BodyContent() {
                   key={g}
                   type="button"
                   onClick={() => setScanGender(g)}
-                  className={`rounded-md px-2 py-1 text-[11px] font-semibold capitalize transition-colors ${
+                  className={`touch-target rounded-md px-2 py-1 text-[11px] font-semibold capitalize transition-colors ${
                     scanGender === g
                       ? "bg-brand text-black font-bold shadow-sm"
                       : "text-foreground-secondary hover:text-foreground"

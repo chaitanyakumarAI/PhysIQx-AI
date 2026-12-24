@@ -21,6 +21,7 @@ owner's (accounts, DNS, dashboards). Check current prices on each site.*
   to the Supabase `client_errors` table from every error screen and from
   uncaught errors; app-wide crash screen (`global-error.tsx`); search
   engines kept out (`noindex` + `robots.txt`); optional in-app feedback link.
+- Android (Google Play) packaging: see docs/ANDROID_RELEASE.md (2026-12-24).
 - Tour clip player ready (`src/features/tour/clips.ts`); clips themselves
   are the owner's (docs/ANIMATION_PROMPTS.md).
 

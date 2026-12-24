@@ -357,7 +357,7 @@ export function PhotosContent() {
                 key={angle}
                 onClick={() => setAngleFilter(angle)}
                 className={cn(
-                  "rounded-full px-3 py-1 text-xs font-semibold capitalize transition-colors",
+                  "touch-target rounded-full px-3 py-1 text-xs font-semibold capitalize transition-colors",
                   angleFilter === angle
                     ? "bg-brand text-background"
                     : "bg-surface-elevated text-foreground-secondary hover:text-foreground"
