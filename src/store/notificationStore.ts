@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { AppNotification } from "@/lib/notifications";
+import { useProfileStore } from "./profileStore";
 
 export type NotificationCategory = "all" | "alerts" | "training" | "social";
 
@@ -8,6 +9,12 @@ export interface CustomNotification extends AppNotification {
   category?: NotificationCategory;
 }
 
+/**
+ * The sample athlete's inbox. These describe the sample data (a 7-day
+ * streak, a challenge rank, a readiness score), so they show only in
+ * sample-data mode: a real athlete's bell starts empty and fills with what
+ * actually happened to them.
+ */
 export const SEED_NOTIFICATIONS: CustomNotification[] = [
   {
     id: "notif-seed-welcome-streak",
@@ -127,7 +134,8 @@ export const useNotificationStore = create<NotificationState>()(
 
       getAllNotifications: () => {
         const state = get();
-        const combined = [...state.customNotifications, ...SEED_NOTIFICATIONS];
+        const samples = useProfileStore.getState().demoMode ? SEED_NOTIFICATIONS : [];
+        const combined = [...state.customNotifications, ...samples];
         // Deduplicate by ID and filter out dismissed
         const map = new Map<string, CustomNotification>();
         combined.forEach((n) => {

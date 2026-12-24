@@ -2,16 +2,12 @@ import type { Metadata } from "next";
 
 import { ChallengeDetailContent } from "./ChallengeDetailContent";
 
-interface ChallengePageProps {
-  params: Promise<{ id: string }>;
-}
-
 export const metadata: Metadata = {
   title: "Challenge Details",
-  description: "Community competition leaderboard, rules, and live standings.",
+  description: "Your weekly challenge: the target, your week so far and how it counts.",
 };
 
-export default async function ChallengeDetailPage({ params }: ChallengePageProps) {
-  const { id } = await params;
-  return <ChallengeDetailContent challengeId={id} />;
+// One weekly challenge for now (Volume King); any id shows it, so old links keep working.
+export default function ChallengeDetailPage() {
+  return <ChallengeDetailContent />;
 }

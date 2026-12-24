@@ -1,8 +1,10 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { useNotificationStore, SEED_NOTIFICATIONS } from "./notificationStore";
+import { useProfileStore } from "./profileStore";
 
 describe("notificationStore", () => {
   beforeEach(() => {
+    useProfileStore.setState({ demoMode: true });
     useNotificationStore.setState({
       isOpen: false,
       filterCategory: "all",
@@ -10,6 +12,13 @@ describe("notificationStore", () => {
       dismissedIds: [],
       customNotifications: [],
     });
+  });
+
+  it("shows the sample inbox only in sample-data mode", () => {
+    useProfileStore.setState({ demoMode: false });
+    const { getUnreadCount, getAllNotifications } = useNotificationStore.getState();
+    expect(getAllNotifications()).toEqual([]);
+    expect(getUnreadCount()).toBe(0);
   });
 
   it("initializes with zero read IDs and calculates unread seed count", () => {
