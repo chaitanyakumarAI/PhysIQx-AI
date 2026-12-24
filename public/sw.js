@@ -2,11 +2,23 @@
 // v6: data requests (RSC payloads behind client-side navigation) are no
 // longer cache-first — after a deploy they served the old build's payloads.
 // Bumping the name also clears every v5 entry on activate.
-const CACHE_NAME = "physiqx-cache-v6";
+// v7: the offline fallback was the cached "/", which is only a redirect to
+// /home; browsers refuse a redirected response for a page load, so opening
+// an unvisited page offline showed the browser's error page. The fallback is
+// now /home, and cached pages lose the redirect flag before they're served.
+const CACHE_NAME = "physiqx-cache-v7";
 
+const OFFLINE_FALLBACK = "/home";
+
+// The tab roots and the launcher shortcuts (manifest.json) open as
+// themselves offline; anything else falls back to /home.
 const PRECACHE_ASSETS = [
-  "/",
   "/home",
+  "/train",
+  "/train/cardio",
+  "/insights",
+  "/compete",
+  "/profile",
   "/insights/strength",
   "/insights/recovery",
   "/compete/challenges/challenge-volume-king",
@@ -20,14 +32,30 @@ const PRECACHE_ASSETS = [
 // serve from cache and refresh in the background.
 const STATIC_FILE = /\.(?:png|jpe?g|webp|gif|svg|ico|woff2?|mp3|wav)$/i;
 
-// Install: pre-cache critical app shell
+// The scripts and styles a page's HTML points at: cached with the page so a
+// pre-cached screen can actually start offline, not just show its HTML.
+// Route folders like "(app)" put brackets in the paths, and the page data
+// lists chunks as "static/chunks/…" without the /_next/ prefix.
+const BUILD_ASSET = /(?:\/_next\/)?static\/(?:chunks|css|media)\/[^"'\\\s<>]+?\.(?:js|css)/g;
+
+async function precache() {
+  const cache = await caches.open(CACHE_NAME);
+  await cache.addAll(PRECACHE_ASSETS);
+  const assets = new Set();
+  for (const path of PRECACHE_ASSETS) {
+    const page = await cache.match(path);
+    if (!page || !(page.headers.get("content-type") || "").includes("text/html")) continue;
+    for (const match of (await page.clone().text()).match(BUILD_ASSET) || []) {
+      assets.add(match.startsWith("/_next/") ? match : `/_next/${match}`);
+    }
+  }
+  // Best effort: a missing chunk shouldn't block the install.
+  await Promise.all([...assets].map((url) => cache.add(url).catch(() => undefined)));
+}
+
+// Install: pre-cache the app shell and what it needs to start.
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_ASSETS))
-      .then(() => self.skipWaiting()),
-  );
+  event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 
 // Activate: clean up deprecated cache versions
@@ -64,16 +92,27 @@ function staleWhileRevalidate(request) {
   });
 }
 
+// A response that came through a redirect can't answer a page load
+// ("redirect mode is not follow"): copy it into a plain one.
+function unredirected(response) {
+  if (!response || !response.redirected) return response;
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
+}
+
 // The network when it answers; the cache only when offline.
-function networkFirst(request, fallbackToRoot) {
+function networkFirst(request, isPageLoad) {
   return fetch(request)
     .then((response) => store(request, response))
     .catch(async () => {
       const cached = await caches.match(request);
-      if (cached) return cached;
-      if (fallbackToRoot) {
-        const root = await caches.match("/");
-        if (root) return root;
+      if (cached) return isPageLoad ? unredirected(cached) : cached;
+      if (isPageLoad) {
+        const shell = await caches.match(OFFLINE_FALLBACK);
+        if (shell) return unredirected(shell);
       }
       return Response.error();
     });
