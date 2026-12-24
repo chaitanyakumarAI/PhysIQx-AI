@@ -197,7 +197,7 @@ generator's corner sparkle), trimmed, 512 px WebP.
   week 1 removes the run.
 - States: upcoming, active, completed (10th week banked, +500 XP, Iron 12
   XP source), out (a 3rd week missed), ended, left. Engine:
-  `lib/gamification/iron12.ts`. Home card with a 12-cell grid, text share
+  `lib/gamification/iron12.ts`. Home card with a 12-cell grid, an image share card (2026-12-24)
   of a banked week, a Challenges tile in the collection.
 - Migration 014: feed posts "started Iron 12", "banked week N", "finished
   Iron 12" (cheerable); a banked Iron 12 week replaces the plain full-week

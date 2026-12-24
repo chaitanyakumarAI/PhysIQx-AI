@@ -1,58 +1,26 @@
+import {
+  SHARE_GREEN as GREEN,
+  SHARE_H as H,
+  SHARE_MUTED as MUTED,
+  SHARE_W as W,
+  canvasToPng,
+  createShareCanvas,
+  prepareDisplayFont,
+  shareImageFile,
+  type ShareOutcome,
+} from "@/lib/shareImage";
 import { formatMinutes, formatSpan, formatVolume, type MonthRecap } from "./buildRecap";
 
 /** Gemini-made art behind the share card (public/recap/). Null: the plain dark card. */
 export const RECAP_BACKGROUND: string | null = "/recap/recap-bg.webp";
-const W = 1080;
-const H = 1350;
-const GREEN = "#22c55e";
-const MUTED = "#a1a1aa";
-
-function loadImage(src: string): Promise<HTMLImageElement | null> {
-  return new Promise((resolve) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => resolve(null);
-    image.src = src;
-  });
-}
-
-function displayFont(): string {
-  const family = getComputedStyle(document.body).getPropertyValue("--font-space-grotesk").trim();
-  return family || "system-ui, sans-serif";
-}
 
 /**
  * The month as a 1080×1350 (4:5) image for stories and chats. Drawn on a
  * canvas from the recap numbers, so it works offline. No name, no body data.
  */
 export async function renderRecapImage(recap: MonthRecap): Promise<Blob> {
-  const canvas = document.createElement("canvas");
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas is not available.");
-
-  const font = displayFont();
-  await Promise.all([
-    document.fonts.load(`700 100px ${font}`).catch(() => undefined),
-    document.fonts.load(`500 40px ${font}`).catch(() => undefined),
-  ]);
-
-  ctx.fillStyle = "#0a0d0b";
-  ctx.fillRect(0, 0, W, H);
-  const art = RECAP_BACKGROUND ? await loadImage(RECAP_BACKGROUND) : null;
-  if (art) {
-    const scale = Math.max(W / art.width, H / art.height);
-    const w = art.width * scale;
-    const h = art.height * scale;
-    ctx.drawImage(art, (W - w) / 2, (H - h) / 2, w, h);
-  }
-  const veil = ctx.createLinearGradient(0, 0, 0, H);
-  veil.addColorStop(0, "rgba(10,13,11,0.55)");
-  veil.addColorStop(0.45, "rgba(10,13,11,0.35)");
-  veil.addColorStop(1, "rgba(10,13,11,0.85)");
-  ctx.fillStyle = veil;
-  ctx.fillRect(0, 0, W, H);
+  const font = await prepareDisplayFont();
+  const { canvas, ctx } = await createShareCanvas(RECAP_BACKGROUND);
 
   const x = 84;
   ctx.textBaseline = "alphabetic";
@@ -106,29 +74,10 @@ export async function renderRecapImage(recap: MonthRecap): Promise<Blob> {
   ctx.font = `500 30px ${font}`;
   ctx.fillText("Tracked with PhysIQx", x, H - 70);
 
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Could not draw the image."))), "image/png"),
-  );
+  return canvasToPng(canvas);
 }
 
 /** Opens the share sheet with the image, or downloads it where sharing files isn't supported. */
-export async function shareRecapImage(recap: MonthRecap): Promise<"shared" | "downloaded" | "cancelled"> {
-  const blob = await renderRecapImage(recap);
-  const file = new File([blob], `physiqx-${recap.month}.png`, { type: "image/png" });
-  if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: `My ${recap.name} in training` });
-      return "shared";
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return "cancelled";
-      // Some browsers refuse at the last step: fall through to a download.
-    }
-  }
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = file.name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  return "downloaded";
+export async function shareRecapImage(recap: MonthRecap): Promise<ShareOutcome> {
+  return shareImageFile(await renderRecapImage(recap), `physiqx-${recap.month}.png`, `My ${recap.name} in training`);
 }

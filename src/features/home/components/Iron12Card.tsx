@@ -18,6 +18,7 @@ import {
 } from "@/lib/gamification/iron12";
 import { cn } from "@/lib/utils";
 import { useProfileStore } from "@/store/profileStore";
+import { shareIron12Image } from "../lib/iron12ShareImage";
 import type { Ledger } from "@/types/ledger";
 
 const DISMISS_KEY = "physiqx-iron12-invite";
@@ -56,20 +57,6 @@ function WeekGrid({ weeks }: { weeks: Iron12Week[] }) {
   );
 }
 
-async function shareText(text: string): Promise<"shared" | "copied" | "failed"> {
-  const url = typeof window === "undefined" ? "" : window.location.origin;
-  try {
-    if (navigator.share) {
-      await navigator.share({ title: "Iron 12", text, url });
-      return "shared";
-    }
-    await navigator.clipboard.writeText(`${text} ${url}`);
-    return "copied";
-  } catch {
-    return "failed";
-  }
-}
-
 function useInviteDismissed(todayIso: string): [boolean, () => void] {
   const [dismissedOn, setDismissedOn] = useState<string | null>(null);
   useEffect(() => {
@@ -102,6 +89,7 @@ function RunView({ progress, todayIso, readOnly }: { progress: Iron12Progress; t
   const leaveIron12 = useProfileStore((state) => state.leaveIron12);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [shareNote, setShareNote] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
   const { status, weeks, target, banked, missed, currentWeek, run } = progress;
   const thisWeek = currentWeek ? weeks[currentWeek - 1] : undefined;
   const lastBanked = [...weeks].reverse().find((week) => week.countedOn);
@@ -113,12 +101,19 @@ function RunView({ progress, todayIso, readOnly }: { progress: Iron12Progress; t
   const bankedLine = `${banked} of ${IRON12_NEEDED} weeks banked.`;
 
   async function share() {
-    const text =
-      status === "completed"
-        ? `I finished Iron 12 on PhysIQx: ${banked} weeks of hitting my training goal.`
-        : `Week ${lastBanked?.index} of Iron 12 done on PhysIQx.`;
-    const result = await shareText(text);
-    setShareNote(result === "copied" ? "Copied to share." : result === "failed" ? "Couldn't share right now." : null);
+    setSharing(true);
+    setShareNote(null);
+    try {
+      const result = await shareIron12Image(
+        progress,
+        status === "completed" ? { kind: "finish" } : { kind: "week", week: lastBanked!.index },
+      );
+      if (result === "downloaded") setShareNote("Image saved. Share it from your downloads.");
+    } catch {
+      setShareNote("Couldn't make the image right now.");
+    } finally {
+      setSharing(false);
+    }
   }
 
   return (
@@ -137,9 +132,9 @@ function RunView({ progress, todayIso, readOnly }: { progress: Iron12Progress; t
       {!readOnly && (
         <div className="flex flex-wrap items-center gap-2">
           {(status === "completed" || (status === "active" && lastBanked)) && (
-            <Button size="sm" variant="secondary" onClick={share}>
+            <Button size="sm" variant="secondary" onClick={share} disabled={sharing}>
               <Share2 size={iconSize.xs} aria-hidden />
-              {status === "completed" ? "Share" : `Share week ${lastBanked!.index}`}
+              {sharing ? "Preparing…" : status === "completed" ? "Share" : `Share week ${lastBanked!.index}`}
             </Button>
           )}
           {status !== "completed" &&
