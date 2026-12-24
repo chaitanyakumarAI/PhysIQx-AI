@@ -15,7 +15,7 @@ export const IRON12_WEEKS = 12;
 export const IRON12_NEEDED = 10;
 export const IRON12_XP = 500;
 /** The finisher's badge art under public/, or null until it lands (an icon shows). */
-export const IRON12_ART: string | null = null;
+export const IRON12_ART: string | null = "/challenges/iron12.webp";
 /** Kept in sync storage; a longer history isn't needed. */
 export const IRON12_MAX_RUNS = 20;
 

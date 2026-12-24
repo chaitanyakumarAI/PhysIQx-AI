@@ -16,23 +16,23 @@ export const STAMPS_FIRST_MONTH = "2026-12";
 
 export interface StampTheme {
   name: string;
-  /** Path under public/, or null until the art lands (a lettered seal shows). */
+  /** Path under public/, or null for a lettered seal (every month has art now). */
   art: string | null;
 }
 
 /** One theme per calendar month (1–12); the same theme comes back each year. */
 export const STAMP_THEMES: Record<number, StampTheme> = {
   1: { name: "Fresh Start", art: "/stamps/01.webp" },
-  2: { name: "Strong Heart", art: null },
-  3: { name: "Holi Colours", art: null },
-  4: { name: "Spring Bloom", art: null },
-  5: { name: "Summer Heat", art: null },
-  6: { name: "Monsoon", art: null },
-  7: { name: "Rain Run", art: null },
-  8: { name: "Kite Flight", art: null },
-  9: { name: "Harvest Moon", art: null },
-  10: { name: "Dandiya Nights", art: null },
-  11: { name: "Diwali Lights", art: null },
+  2: { name: "Strong Heart", art: "/stamps/02.webp" },
+  3: { name: "Holi Colours", art: "/stamps/03.webp" },
+  4: { name: "Spring Bloom", art: "/stamps/04.webp" },
+  5: { name: "Summer Heat", art: "/stamps/05.webp" },
+  6: { name: "Monsoon", art: "/stamps/06.webp" },
+  7: { name: "Rain Run", art: "/stamps/07.webp" },
+  8: { name: "Kite Flight", art: "/stamps/08.webp" },
+  9: { name: "Harvest Moon", art: "/stamps/09.webp" },
+  10: { name: "Dandiya Nights", art: "/stamps/10.webp" },
+  11: { name: "Diwali Lights", art: "/stamps/11.webp" },
   12: { name: "Winter Iron", art: "/stamps/12.webp" },
 };
 
