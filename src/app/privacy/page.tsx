@@ -38,7 +38,11 @@ export default function PrivacyPage() {
             <>
               <p>When you sign up we store, so it can be restored on any device you sign in to:</p>
               <ul>
-                <li>Your email address and password (stored hashed by our auth provider) and first name.</li>
+                <li>
+                  Your email address and first name, and your password (stored hashed by our auth
+                  provider). If you sign in with Google, we get your email address and name from Google
+                  instead of a password.
+                </li>
                 <li>
                   What you enter about yourself: gender, birth year, height, current build, goal,
                   experience, training split and days per week.
@@ -56,6 +60,33 @@ export default function PrivacyPage() {
               <p>
                 Imported GPX/TCX files are read on your device. Only the totals (duration, distance,
                 heart rate) are kept — never your GPS route.
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: "What friends see",
+          body: (
+            <>
+              <p>
+                Friends are people you add with an invite link or code; nobody can find you by search.
+                Each friend sees only:
+              </p>
+              <ul>
+                <li>Your first name and avatar.</li>
+                <li>
+                  Your weekly goal and how many days you trained this week, unless you hide training
+                  days in Privacy.
+                </li>
+                <li>
+                  Milestones that post themselves: new personal records (the lift&apos;s name, not the
+                  weight), workout counts, hitting your weekly goal, and Iron 12 weeks.
+                </li>
+                <li>Nudges and cheers you send them, and workout plans you choose to share with them.</li>
+              </ul>
+              <p>
+                They never see your weights, body details, weigh-ins or photos. Remove a friend and
+                they stop seeing any of it.
               </p>
             </>
           ),
@@ -84,8 +115,8 @@ export default function PrivacyPage() {
                 your IP address when you load it.
               </li>
               <li>
-                <strong className="text-foreground">Google (Gmail)</strong> — sends sign-up and
-                password-reset emails.
+                <strong className="text-foreground">Google</strong> — sends sign-up and
+                password-reset emails (Gmail), and handles <em>Continue with Google</em> if you use it.
               </li>
             </ul>
           ),
@@ -95,9 +126,9 @@ export default function PrivacyPage() {
           body: (
             <p>
               Only to run the app for you: compute your PhysIQ Score, plans and insights, sync your
-              devices, and fix bugs. Your score and insights are calculated by fixed rules, not by an AI
-              model, and nothing is shared with other users (the leaderboard compares you with sample
-              athletes during the beta).
+              devices, show your friends what&apos;s listed above, and fix bugs. Your score and insights
+              are calculated by fixed rules, not by an AI model. Nothing is shared with anyone who
+              isn&apos;t your friend, and nothing is sold or used for ads.
             </p>
           ),
         },
@@ -129,7 +160,8 @@ export default function PrivacyPage() {
           body: (
             <p>
               Data travels encrypted (HTTPS). Every account can read only its own rows and files,
-              enforced by the database itself. Still, the beta runs on free hosting tiers with no
+              enforced by the database itself; friends get only the summaries above, through database
+              functions that check you&apos;re friends first. Still, the beta runs on free hosting tiers with no
               backups — keep your own export if your history matters to you.
             </p>
           ),

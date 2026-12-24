@@ -5,7 +5,7 @@ import { iconSize } from "@/constants/icons";
 
 /** Who to contact about data, the terms, or a grievance. */
 export const CONTACT_EMAIL = "physiqx.admin@gmail.com";
-export const LEGAL_UPDATED = "19 November 2026";
+export const LEGAL_UPDATED = "24 December 2026";
 
 export interface LegalSection {
   heading: string;
