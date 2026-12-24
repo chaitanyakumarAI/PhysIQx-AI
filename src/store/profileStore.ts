@@ -3,7 +3,8 @@ import { persist } from "zustand/middleware";
 import { DEFAULT_PRIVACY_PREFERENCES } from "@/features/profile/lib/privacy";
 import { DEFAULT_NOTIFICATION_PREFERENCES } from "@/lib/notifications";
 import { emitSyncEvent } from "@/lib/sync/syncEvents";
-import type { BodyBuild, Sex, WeighIn } from "@/types/ledger";
+import { IRON12_MAX_RUNS } from "@/lib/gamification/iron12";
+import type { BodyBuild, Iron12Run, Sex, WeighIn } from "@/types/ledger";
 import type {
   ExperienceLevel,
   GoalBodyShape,
@@ -112,6 +113,10 @@ interface ProfileStoreState extends AthleteDetails {
   notificationPreferences: Record<string, boolean>;
   /** Profile › Privacy switches (features/profile/lib/privacy). */
   privacyPreferences: Record<string, boolean>;
+  /** Iron 12 runs, oldest first (lib/gamification/iron12). */
+  iron12Runs: Iron12Run[];
+  joinIron12: (startedOn: string) => void;
+  leaveIron12: (todayIso: string) => void;
   setPresetAvatar: (presetId: string) => void;
   setUploadedAvatar: (mediaId: string) => void;
   clearAvatar: () => void;
@@ -163,6 +168,7 @@ export const useProfileStore = create<ProfileStoreState>()(
         preferences: DEFAULT_USER_PREFERENCES,
         notificationPreferences: DEFAULT_NOTIFICATION_PREFERENCES,
         privacyPreferences: DEFAULT_PRIVACY_PREFERENCES,
+        iron12Runs: [],
         setPresetAvatar: (presetId) => {
           discardUploadedAvatar();
           changeProfile({ avatarPresetId: presetId, avatarMediaId: null, avatarDataUrl: null });
@@ -244,11 +250,25 @@ export const useProfileStore = create<ProfileStoreState>()(
             },
           })),
         resetPreferences: () => changeProfile({ preferences: DEFAULT_USER_PREFERENCES }),
+        joinIron12: (startedOn) =>
+          changeProfile((state) => ({
+            iron12Runs: [...(state.iron12Runs ?? []), { startedOn, leftOn: null }].slice(-IRON12_MAX_RUNS),
+          })),
+        leaveIron12: (todayIso) =>
+          changeProfile((state) => {
+            const runs = [...(state.iron12Runs ?? [])];
+            const last = runs.at(-1);
+            if (!last || last.leftOn) return {};
+            // Left before it began: it never happened.
+            if (todayIso < last.startedOn) return { iron12Runs: runs.slice(0, -1) };
+            runs[runs.length - 1] = { ...last, leftOn: todayIso };
+            return { iron12Runs: runs };
+          }),
       };
     },
     {
       name: "physiqx-profile",
-      version: 4,
+      version: 5,
       migrate: (persisted, version) => {
         const state = persisted as Partial<ProfileStoreState>;
         // v0 → v1: drop the placeholder progress photos earlier builds seeded
@@ -270,6 +290,8 @@ export const useProfileStore = create<ProfileStoreState>()(
         if (version < 3) state.privacyPreferences ??= DEFAULT_PRIVACY_PREFERENCES;
         // v3 → v4: images moved to IndexedDB; the data URLs move after hydration.
         if (version < 4) state.avatarMediaId ??= null;
+        // v4 → v5: Iron 12.
+        if (version < 5) state.iron12Runs ??= [];
         return state as ProfileStoreState;
       },
       skipHydration: true,

@@ -75,6 +75,7 @@ export function useLedger(): LedgerView {
       weighIns: state.weightEntries,
       onboarding: state.onboardingProfile,
       demoMode: state.demoMode,
+      iron12Runs: state.iron12Runs,
     })),
   );
 
@@ -102,6 +103,7 @@ export function useLedger(): LedgerView {
           goalBodyShape: onboarding?.goalBodyShape ?? null,
           trainingDaysPerWeek: onboarding?.trainingDaysPerWeek ?? DEFAULT_TRAINING_DAYS_PER_WEEK,
           onboardedOn: onboarding?.completedAt ? localIsoFromTimestamp(onboarding.completedAt) : null,
+          iron12Runs: profile.iron12Runs ?? [],
         },
       },
     };

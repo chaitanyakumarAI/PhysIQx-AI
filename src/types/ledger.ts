@@ -42,6 +42,12 @@ export type BodyBuild =
   | "muscular"
   | "powerful";
 
+/** One Iron 12 run (lib/gamification/iron12): the Monday it starts, and the day the athlete left it. */
+export interface Iron12Run {
+  startedOn: string;
+  leftOn: string | null;
+}
+
 /** One dated weigh-in (local calendar day, kg). */
 export interface WeighIn {
   date: string;
@@ -66,6 +72,8 @@ export interface AthleteProfile {
   trainingDaysPerWeek: number;
   /** Local day setup (onboarding) was completed; null if never. */
   onboardedOn?: string | null;
+  /** Iron 12 runs, oldest first (only the newest can be running). */
+  iron12Runs?: Iron12Run[];
 }
 
 /**

@@ -188,3 +188,18 @@ generator's corner sparkle), trimmed, 512 px WebP.
 > colours]**. Theme: **[name]**. Soft studio lighting, sharp detail, clean
 > silhouette. Transparent background, no shadow, no floor, no gradient. No
 > text, no letters, no numbers, no watermark, no logo.
+
+### Iron 12 as built (2026-12-24)
+
+- Joining Monday–Wednesday starts this week; Thursday–Sunday starts next
+  Monday. Only the runs (start Monday, day left) are stored, in
+  `profiles.settings.iron12Runs`, synced with the profile; leaving before
+  week 1 removes the run.
+- States: upcoming, active, completed (10th week banked, +500 XP, Iron 12
+  XP source), out (a 3rd week missed), ended, left. Engine:
+  `lib/gamification/iron12.ts`. Home card with a 12-cell grid, text share
+  of a banked week, a Challenges tile in the collection.
+- Migration 014: feed posts "started Iron 12", "banked week N", "finished
+  Iron 12" (cheerable); a banked Iron 12 week replaces the plain full-week
+  post. Check: `supabase/tests/iron12_check.sql`.
+- Badge art for the finisher's tile still to come (Gemini).

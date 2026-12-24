@@ -13,13 +13,14 @@ import { categoryLabels, type CollectionCategory } from "@/lib/gamification/cata
 import { type MonthStamp } from "@/lib/gamification/stamps";
 import type { CollectibleState } from "@/lib/gamification/progression";
 import { cn } from "@/lib/utils";
-import { useMonthlyStamps } from "../hooks/useMonthlyStamps";
+import { useIron12Record, useMonthlyStamps } from "../hooks/useMonthlyStamps";
 import { useProgression } from "../hooks/useProgression";
 import { groupFamilies, type FamilyGroup } from "../lib/groups";
 import { CollectibleSheet, type SheetSubject } from "./CollectibleSheet";
 import { LevelCard } from "./LevelCard";
 import { accentFor } from "../lib/materials";
 import { CollectibleBadge } from "./CollectibleBadge";
+import { Iron12Badge } from "./Iron12Badge";
 import { StampSeal } from "./StampSeal";
 
 type Filter = "all" | CollectionCategory;
@@ -91,6 +92,7 @@ function itemSublabel(item: CollectibleState): string {
 export function CollectionScreen() {
   const progression = useProgression();
   const stamps = useMonthlyStamps();
+  const iron12 = useIron12Record();
   const [filter, setFilter] = useState<Filter>("all");
   const [subject, setSubject] = useState<SheetSubject | null>(null);
 
@@ -157,6 +159,26 @@ export function CollectionScreen() {
                 </span>
               </li>
             ))}
+          </ul>
+        </Section>
+      )}
+
+      {(filter === "all" || filter === "consistency") && (
+        <Section title="Challenges">
+          <ul className="grid grid-cols-3 gap-2.5">
+            <li className="flex flex-col items-center gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.02] px-2 pb-3 pt-4 text-center">
+              <Iron12Badge earned={iron12.finished > 0} size={64} />
+              <span className="text-[13px] font-semibold leading-tight">Iron 12</span>
+              <span className="text-[11px] leading-snug text-foreground-secondary">
+                {iron12.finished > 1
+                  ? `Finished ${iron12.finished} times`
+                  : iron12.finished === 1
+                    ? "Finished"
+                    : iron12.latest && ["upcoming", "active"].includes(iron12.latest.status)
+                      ? `${iron12.latest.banked} of 10 weeks`
+                      : "Join from Home"}
+              </span>
+            </li>
           </ul>
         </Section>
       )}

@@ -318,6 +318,7 @@ export type RestoredProfileFields = Pick<
   | "preferences"
   | "notificationPreferences"
   | "privacyPreferences"
+  | "iron12Runs"
   | "showcaseAchievementIds"
   | "avatarPresetId"
   | "avatarDataUrl"
@@ -398,6 +399,9 @@ export function profilePatch(
     if (!same(preferences, local.preferences)) patch.profile.preferences = preferences;
     if (!same(settings.notificationPreferences, local.notificationPreferences)) {
       patch.profile.notificationPreferences = settings.notificationPreferences;
+    }
+    if (settings.iron12Runs && !same(settings.iron12Runs, local.iron12Runs ?? [])) {
+      patch.profile.iron12Runs = settings.iron12Runs;
     }
     if (settings.privacyPreferences && !same(settings.privacyPreferences, local.privacyPreferences)) {
       patch.profile.privacyPreferences = settings.privacyPreferences;

@@ -17,6 +17,10 @@ export function postAction(post: FeedPost): string {
       return post.count === 1 ? `logged ${their} first workout` : `reached ${post.count} workouts`;
     case "week":
       return `hit ${their} weekly goal: ${post.target} ${post.target === 1 ? "day" : "days"} trained`;
+    case "iron12":
+      if (post.event === "start") return "started Iron 12";
+      if (post.event === "finish") return "finished Iron 12";
+      return `banked week ${post.week} of Iron 12`;
   }
 }
 

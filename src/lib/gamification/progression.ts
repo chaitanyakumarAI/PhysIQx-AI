@@ -1,4 +1,5 @@
 import { questXpEvents } from "./quests";
+import { iron12XpEvents } from "./iron12";
 import { stampXpEvents } from "./stamps";
 import type { Ledger } from "@/types/ledger";
 import { daysBetweenIso } from "../dates";
@@ -35,7 +36,8 @@ export type XpSource =
   | "perfectWeeks"
   | "setup"
   | "collection"
-  | "quests";
+  | "quests"
+  | "challenges";
 
 export const xpSourceLabels: Record<XpSource, string> = {
   workouts: "Workouts",
@@ -46,6 +48,7 @@ export const xpSourceLabels: Record<XpSource, string> = {
   setup: "Setup bonus",
   collection: "Collection",
   quests: "Quests & stamps",
+  challenges: "Iron 12",
 };
 
 interface XpEvent {
@@ -123,6 +126,10 @@ function activityXp(ledger: Ledger, metrics: MetricTable, todayIso: string): XpE
   // Monthly stamps are earned with quests, so their XP sits with them.
   for (const event of [...questXpEvents(ledger, todayIso), ...stampXpEvents(ledger, todayIso)]) {
     events.push({ date: event.date, source: "quests", amount: event.amount });
+  }
+
+  for (const event of iron12XpEvents(ledger, todayIso)) {
+    events.push({ date: event.date, source: "challenges", amount: event.amount });
   }
 
   for (const point of metrics.perfectWeeks.points) {
@@ -205,6 +212,7 @@ export function computeProgression(ledger: Ledger, todayIso: string): Progressio
     setup: 0,
     collection: 0,
     quests: 0,
+    challenges: 0,
   };
   const levelDates: { level: number; date: string }[] = [];
   let totalXp = 0;

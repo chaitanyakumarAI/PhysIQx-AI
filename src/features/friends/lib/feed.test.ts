@@ -30,6 +30,15 @@ describe("postAction", () => {
     expect(postAction({ ...base, kind: "workouts", count: 50 })).toBe("reached 50 workouts");
     expect(postAction({ ...base, isMe: true, kind: "week", target: 4 })).toBe("hit your weekly goal: 4 days trained");
   });
+
+  it("words Iron 12 posts", () => {
+    expect(postAction({ ...base, kind: "iron12", event: "start", week: 0 })).toBe("started Iron 12");
+    expect(postAction({ ...base, kind: "iron12", event: "week", week: 4 })).toBe("banked week 4 of Iron 12");
+    expect(postAction({ ...base, kind: "iron12", event: "finish", week: 10 })).toBe("finished Iron 12");
+    const row = { key: "k", user_id: "u", is_me: false, name: "Sam", avatar_preset: null, happened_at: base.happenedAt, cheers: 0, cheered_by_me: false, cheer_names: [] };
+    expect(parseFeed([{ ...row, kind: "iron12", detail: { event: "week", week: 3, banked: 3 } }])).toMatchObject([{ kind: "iron12", event: "week", week: 3 }]);
+    expect(parseFeed([{ ...row, kind: "iron12", detail: { event: "bogus" } }])).toEqual([]);
+  });
 });
 
 describe("cheeredByLabel", () => {

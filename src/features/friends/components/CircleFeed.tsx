@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Dumbbell, PartyPopper, Trophy, CalendarCheck } from "lucide-react";
+import { Dumbbell, PartyPopper, Trophy, CalendarCheck, Shield } from "lucide-react";
 import { Section } from "@/components/layout/Section";
 import { Card } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
@@ -10,7 +10,7 @@ import { cheerPost, useFriends } from "../lib/friendsStore";
 import type { FeedPost } from "../types";
 import { MemberAvatar } from "./MemberAvatar";
 
-const KIND_ICON = { pr: Trophy, workouts: Dumbbell, week: CalendarCheck } as const;
+const KIND_ICON = { pr: Trophy, workouts: Dumbbell, week: CalendarCheck, iron12: Shield } as const;
 
 /**
  * "Live from your circle": milestones that posted themselves (PRs, workout

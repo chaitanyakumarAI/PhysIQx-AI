@@ -77,6 +77,8 @@ export type FeedPost = {
   | { kind: "pr"; lifts: string[] }
   | { kind: "workouts"; count: number }
   | { kind: "week"; target: number }
+  /** Iron 12: joined, a week banked (week = its number), or finished. */
+  | { kind: "iron12"; event: "start" | "week" | "finish"; week: number }
 );
 
 export type AcceptStatus = "added" | "already" | "self" | "not_found" | "full" | "closed";

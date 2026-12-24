@@ -13,6 +13,16 @@ export interface WhatsNewNote {
 
 export const WHATS_NEW_NOTES: WhatsNewNote[] = [
   {
+    id: "2026-12-iron12",
+    publishedAt: "2026-12-24T12:00:00+05:30",
+    title: "Iron 12, monthly stamps and a race against yourself",
+    lines: [
+      "Iron 12: hit your weekly goal in 10 of 12 weeks. Join from Home; friends see your weeks.",
+      "Finish 8 weekly quests in a month to earn that month's stamp.",
+      "Repeat a workout and a bar races your last run of it.",
+    ],
+  },
+  {
     id: "2026-12-friends",
     publishedAt: "2026-12-22T12:00:00+05:30",
     title: "Train with friends",

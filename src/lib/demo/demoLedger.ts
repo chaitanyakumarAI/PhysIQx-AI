@@ -4,7 +4,7 @@ import type { CardioActivity, CardioActivityType } from "@/types/cardio";
 import type { Ledger, WeighIn } from "@/types/ledger";
 import type { UserPlan } from "@/types/plan";
 import type { CompletedSessionSummary, TopSet } from "@/types/workoutSession";
-import { addDaysIso, weekdayIndex } from "@/lib/dates";
+import { addDaysIso, weekMondayIso, weekdayIndex } from "@/lib/dates";
 import { closestVariant, planDayMissionId, planDayXp, planFromProgram } from "@/lib/workoutPlan";
 
 /**
@@ -157,6 +157,8 @@ export function buildDemoData(todayIso: string): DemoData {
         goalBodyShape: "muscular",
         trainingDaysPerWeek: 4,
         onboardedOn: firstDay,
+        // Six weeks into Iron 12, so the sample shows a run in progress.
+        iron12Runs: [{ startedOn: addDaysIso(weekMondayIso(todayIso), -35), leftOn: null }],
       },
     },
   };

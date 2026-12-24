@@ -136,6 +136,8 @@ export function parseFeed(rows: FeedRow[]): FeedPost[] {
       posts.push({ ...base, kind: "workouts", count: detail.count });
     } else if (row.kind === "week" && typeof detail.target === "number") {
       posts.push({ ...base, kind: "week", target: detail.target });
+    } else if (row.kind === "iron12" && (detail.event === "start" || detail.event === "week" || detail.event === "finish")) {
+      posts.push({ ...base, kind: "iron12", event: detail.event, week: typeof detail.week === "number" ? detail.week : 0 });
     }
   }
   return posts;

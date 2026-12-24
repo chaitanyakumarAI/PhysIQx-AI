@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { onboardingSchema } from "@/features/onboarding/schemas";
+import { IRON12_MAX_RUNS } from "@/lib/gamification/iron12";
 import { DEFAULT_NOTIFICATION_PREFERENCES } from "@/lib/notifications";
 import { DEFAULT_PRIVACY_PREFERENCES } from "./privacy";
 import { DEFAULT_USER_PREFERENCES, type useProfileStore } from "@/store/profileStore";
@@ -59,6 +60,16 @@ export const profileSnapshotSchema = z
         .record(z.string().min(1).max(60), z.boolean())
         .refine((prefs) => Object.keys(prefs).length <= 20, "Too many privacy preferences")
         .optional(),
+      // Optional: snapshots from before Iron 12.
+      iron12Runs: z
+        .array(
+          z.object({
+            startedOn: z.iso.date(),
+            leftOn: z.iso.date().nullable(),
+          }),
+        )
+        .max(IRON12_MAX_RUNS)
+        .optional(),
     }),
     /** When this device last changed any of it — newer wins. */
     updatedAt: z.iso.datetime({ offset: true }),
@@ -93,6 +104,7 @@ export function buildProfileSnapshot(
       avatarPresetId: profile.avatarPresetId,
       privacyPreferences: { ...DEFAULT_PRIVACY_PREFERENCES, ...profile.privacyPreferences },
       avatarMediaId: profile.avatarMediaId ?? null,
+      iron12Runs: (profile.iron12Runs ?? []).slice(-IRON12_MAX_RUNS),
     },
     updatedAt,
   };
