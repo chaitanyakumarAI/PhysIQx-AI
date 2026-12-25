@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { isLoginNotice } from "@/features/auth/loginNotices";
 import { SocialLoginButtons } from "@/features/auth/components/SocialLoginButtons";
+import { ContinueAsGuestLink } from "@/features/auth/components/ContinueAsGuestLink";
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -38,12 +39,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             Create one
           </Link>
         </p>
-        <Link
-          href="/home"
-          className="inline-flex items-center text-xs font-semibold text-foreground-secondary hover:text-brand transition-colors pt-1"
-        >
-          Continue as guest →
-        </Link>
+        <ContinueAsGuestLink />
         <p className="max-w-xs text-center text-xs text-foreground-secondary/80">
           Everything works in guest mode — logging in backs up your training so it can be
           restored on any device.

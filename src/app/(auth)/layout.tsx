@@ -70,17 +70,32 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
       </div>
 
+      {/* ── Phones: the brand panel, condensed, above the form ── */}
+      <div className="auth-mobile-hero">
+        <div className="auth-orb auth-orb-1" aria-hidden />
+        <div className="auth-orb auth-orb-2" aria-hidden />
+        <div className="auth-logo">
+          <Image src="/brand/logo-mark.png" alt="" width={44} height={44} className="auth-mobile-hero-icon" priority />
+          <span className="auth-logo-text">PhysIQx</span>
+        </div>
+        <p className="auth-mobile-hero-headline">
+          Every rep feeds your <span className="auth-hero-highlight">PhysIQ Score</span>.
+        </p>
+        <ul className="auth-features auth-mobile-features">
+          {features.map(({ icon: Icon, text }) => (
+            <li key={text} className="auth-feature-item">
+              <span className="auth-feature-icon">
+                <Icon size={13} aria-hidden />
+              </span>
+              {text}
+            </li>
+          ))}
+        </ul>
+      </div>
+
       {/* ── Right: Form panel ── */}
       <div className="auth-form-panel">
-        <div className="auth-form-card">
-          {/* Mobile-only logo */}
-          <div className="auth-mobile-logo">
-            <Image src="/brand/logo-mark.png" alt="" width={36} height={36} className="auth-logo-icon" priority />
-            <span className="auth-logo-text" style={{ fontSize: "1.1rem" }}>PhysIQx</span>
-          </div>
-
-          {children}
-        </div>
+        <div className="auth-form-card">{children}</div>
       </div>
 
       <style>{`
@@ -330,20 +345,69 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         }
         .auth-back-link:hover { color: #22c55e; }
 
-        /* Mobile-only logo */
-        .auth-mobile-logo {
+        /* ─── Phones: condensed brand panel, form on the page ─── */
+        .auth-mobile-hero {
+          position: relative;
           display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          justify-content: center;
-          padding-bottom: 0.5rem;
-          border-bottom: 1px solid rgba(39, 44, 40, 0.6);
+          flex-direction: column;
+          gap: 1.25rem;
+          padding: calc(env(safe-area-inset-top) + 2.75rem) 1.5rem 0.5rem;
+          overflow: hidden;
+        }
+        .auth-mobile-hero .auth-orb-1 {
+          width: 300px; height: 300px; top: -110px; left: -90px;
+          background: radial-gradient(circle, rgba(34, 197, 94, 0.3) 0%, transparent 70%);
+        }
+        .auth-mobile-hero .auth-orb-2 {
+          width: 240px; height: 240px; top: 40px; right: -110px; bottom: auto;
+          background: radial-gradient(circle, rgba(34, 197, 94, 0.16) 0%, transparent 70%);
+        }
+        .auth-mobile-hero-icon {
+          width: 2.75rem;
+          height: 2.75rem;
+          border-radius: 0.75rem;
+          box-shadow: 0 0 24px rgba(34, 197, 94, 0.3);
+        }
+        .auth-mobile-hero-headline {
+          position: relative;
+          z-index: 1;
+          font-family: var(--font-display), ui-sans-serif, system-ui;
+          font-size: 1.875rem;
+          font-weight: 700;
+          line-height: 1.15;
+          letter-spacing: -0.03em;
+          color: #fafafa;
+          max-width: 20rem;
+        }
+        .auth-mobile-features { position: relative; z-index: 1; gap: 0.5rem; }
+        .auth-mobile-features .auth-feature-item { font-size: 0.8125rem; }
+        /* Short screens: the form matters more than the feature list. */
+        @media (max-height: 760px) {
+          .auth-mobile-features { display: none; }
+        }
+
+        @media (max-width: 899px) {
+          .auth-root { flex-direction: column; }
+          .auth-form-panel {
+            flex: none;
+            align-items: flex-start;
+            padding: 1.25rem 1.5rem calc(env(safe-area-inset-bottom) + 2rem);
+          }
+          .auth-form-panel::before { display: none; }
+          .auth-form-card {
+            max-width: 26rem;
+            margin: 0 auto;
+            padding: 0;
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+          }
         }
 
         @media (min-width: 900px) {
-          .auth-mobile-logo {
-            display: none;
-          }
+          .auth-mobile-hero { display: none; }
         }
       `}</style>
     </div>

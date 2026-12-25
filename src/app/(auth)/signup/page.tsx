@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SignupForm } from "@/features/auth/components/SignupForm";
 import { SocialLoginButtons } from "@/features/auth/components/SocialLoginButtons";
+import { ContinueAsGuestLink } from "@/features/auth/components/ContinueAsGuestLink";
 
 export const metadata: Metadata = {
   title: "Create account",
@@ -36,12 +37,7 @@ export default function SignupPage() {
             Log in
           </Link>
         </p>
-        <Link
-          href="/home"
-          className="inline-flex items-center text-xs font-semibold text-foreground-secondary hover:text-brand transition-colors pt-1"
-        >
-          Continue as guest →
-        </Link>
+        <ContinueAsGuestLink />
         <p className="max-w-xs text-center text-xs text-foreground-secondary/80">
           Everything works in guest mode — an account backs up your training so it can be
           restored on any device.

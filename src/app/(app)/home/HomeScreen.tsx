@@ -17,6 +17,7 @@ import { WeeklyActivityCard } from "@/features/home/components/WeeklyActivityCar
 import { WeeklyQuestsCard } from "@/features/home/components/WeeklyQuestsCard";
 import { Iron12Card } from "@/features/home/components/Iron12Card";
 import { WelcomeHeader } from "@/features/home/components/WelcomeHeader";
+import { useWelcomeGate } from "@/features/auth/hooks/useWelcomeGate";
 import { getGreeting } from "@/features/home/lib/greeting";
 import { generateArchetype } from "@/features/onboarding/lib/generateArchetype";
 import { DemoBanner } from "@/features/shared/components/DemoBanner";
@@ -190,9 +191,14 @@ function HomeSkeleton({ message }: { message?: string }) {
   );
 }
 
-/** Before onboarding: set up, or look around with sample data first. */
+/**
+ * Before onboarding: set up, or look around with sample data first. A first
+ * launch with no account goes to the login screen before this.
+ */
 function FirstRun() {
   const setDemoMode = useProfileStore((state) => state.setDemoMode);
+  const ready = useWelcomeGate();
+  if (!ready) return <HomeSkeleton />;
   return (
     <PageContainer>
       <div className="flex flex-1 flex-col justify-center gap-6 py-10">

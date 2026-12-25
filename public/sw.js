@@ -6,12 +6,15 @@
 // /home; browsers refuse a redirected response for a page load, so opening
 // an unvisited page offline showed the browser's error page. The fallback is
 // now /home, and cached pages lose the redirect flag before they're served.
-const CACHE_NAME = "physiqx-cache-v7";
+// v8: a first launch with no account goes from /home to /login, so /login is
+// pre-cached (offline it still offers "Continue as guest"), and so is the
+// new Settings page.
+const CACHE_NAME = "physiqx-cache-v8";
 
 const OFFLINE_FALLBACK = "/home";
 
-// The tab roots and the launcher shortcuts (manifest.json) open as
-// themselves offline; anything else falls back to /home.
+// The tab roots, the launcher shortcuts (manifest.json), Settings and the
+// login screen open as themselves offline; anything else falls back to /home.
 const PRECACHE_ASSETS = [
   "/home",
   "/train",
@@ -19,6 +22,8 @@ const PRECACHE_ASSETS = [
   "/insights",
   "/compete",
   "/profile",
+  "/profile/settings",
+  "/login",
   "/insights/strength",
   "/insights/recovery",
   "/compete/challenges/challenge-volume-king",
