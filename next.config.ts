@@ -5,18 +5,20 @@ const isDev = process.env.NODE_ENV !== "production";
 
 /**
  * Content Security Policy. The app talks only to itself and Supabase (auth,
- * database, storage, realtime); media are blob: object URLs from IndexedDB.
+ * database, storage, realtime), plus Google's sign-in button
+ * (accounts.google.com/gsi); media are blob: object URLs from IndexedDB.
  * 'unsafe-inline' scripts: the App Router streams its payload in inline
  * scripts, and a nonce would force every page to render per request.
  * Dev adds what React Refresh and HMR need.
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
+  "frame-src https://accounts.google.com/gsi/",
   "img-src 'self' data: blob: https://*.supabase.co",
   "font-src 'self' data:",
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${isDev ? " ws:" : ""}`,
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://accounts.google.com/gsi/${isDev ? " ws:" : ""}`,
   "media-src 'self' data: blob:",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
@@ -45,7 +47,14 @@ const baseConfig: NextConfig = {
     "/add/**/*": ["./public/friends/invite-og.png", "./public/brand/logo-mark.png"],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Google's sign-in popup reports back to its opener; same-origin would cut it off.
+      ...["/login", "/signup"].map((source) => ({
+        source,
+        headers: [{ key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" }],
+      })),
+    ];
   },
 };
 
