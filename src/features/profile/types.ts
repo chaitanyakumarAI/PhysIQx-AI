@@ -17,7 +17,8 @@ export type SettingsIconId =
   | "activity"
   | "log-out"
   | "cloud"
-  | "message";
+  | "message"
+  | "settings";
 
 export interface SettingsItem {
   id: string;
@@ -29,4 +30,11 @@ export interface SettingsItem {
   accent?: boolean;
   /** Opens outside the app in a new tab (e.g. the beta feedback form). */
   external?: boolean;
+}
+
+/** A titled block of rows on the Settings page. */
+export interface SettingsGroup {
+  id: string;
+  title: string;
+  items: SettingsItem[];
 }

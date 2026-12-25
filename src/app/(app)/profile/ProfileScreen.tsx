@@ -1,17 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { m } from "framer-motion";
+import { Settings } from "lucide-react";
+import { iconSize } from "@/constants/icons";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { Section } from "@/components/layout/Section";
 import { ScreenHeader } from "@/components/navigation/ScreenHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { CollectionShowcase } from "@/features/collection/components/CollectionShowcase";
 import { LevelCard } from "@/features/collection/components/LevelCard";
 import { ProfileHeaderCard } from "@/features/profile/components/ProfileHeaderCard";
-import { SettingsRow } from "@/features/profile/components/SettingsRow";
+import { SettingsList } from "@/features/profile/components/SettingsList";
 import { useProfileView } from "@/features/profile/hooks/useProfileView";
 import { buildIdentityStats, buildProgressStats } from "@/features/profile/lib/derive";
-import { PROFILE_SETTINGS } from "@/features/profile/lib/settings";
+import { SETTINGS_ENTRY } from "@/features/profile/lib/settings";
 import { generateArchetype } from "@/features/onboarding/lib/generateArchetype";
 import { DemoBanner } from "@/features/shared/components/DemoBanner";
 import { StatChipRow } from "@/features/shared/components/StatChipRow";
@@ -50,7 +52,18 @@ export function ProfileScreen() {
         )}
 
         <m.div variants={fadeInUp}>
-          <ScreenHeader title="Profile" />
+          <ScreenHeader
+            title="Profile"
+            trailing={
+              <Link
+                href={SETTINGS_ENTRY.href}
+                aria-label="Settings"
+                className="grid size-11 place-items-center rounded-full text-foreground-secondary transition-colors hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+              >
+                <Settings size={iconSize.md} aria-hidden />
+              </Link>
+            }
+          />
         </m.div>
 
         <m.div variants={fadeInUp} className="flex flex-col gap-4">
@@ -79,18 +92,7 @@ export function ProfileScreen() {
         </m.div>
 
         <m.div variants={fadeInUp}>
-          <Section title="Settings">
-            <ul
-              aria-label="Settings"
-              className="divide-y divide-border/60 rounded-card border border-border/60"
-            >
-              {PROFILE_SETTINGS.map((item) => (
-                <li key={item.id}>
-                  <SettingsRow item={item} />
-                </li>
-              ))}
-            </ul>
-          </Section>
+          <SettingsList items={[SETTINGS_ENTRY]} label="Settings" />
         </m.div>
       </m.div>
     </PageContainer>

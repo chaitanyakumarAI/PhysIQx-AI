@@ -36,12 +36,15 @@ export function StatChipRow({ stats, columns = 3, className }: StatChipRowProps)
           <Card
             padding="sm"
             className={cn(
-              "flex flex-col items-center gap-1 text-center transition-all",
+              "flex h-full flex-col items-center justify-center gap-1 px-2 text-center transition-all",
               stat.href && "hover:border-brand/40 hover:bg-surface-elevated cursor-pointer"
             )}
           >
-            <span className="font-display text-lg font-bold text-foreground">{stat.value}</span>
-            <span className="text-xs uppercase tracking-[0.1em] text-foreground-secondary">
+            {/* A break point after "/" so "Upper/Lower" wraps instead of overflowing. */}
+            <span className="font-display text-base font-bold leading-tight text-foreground [overflow-wrap:anywhere] min-[400px]:text-lg">
+              {stat.value.replaceAll("/", "/\u200B")}
+            </span>
+            <span className="whitespace-nowrap text-[0.6875rem] uppercase tracking-[0.08em] text-foreground-secondary">
               {stat.label}
             </span>
           </Card>
@@ -49,13 +52,17 @@ export function StatChipRow({ stats, columns = 3, className }: StatChipRowProps)
 
         if (stat.href) {
           return (
-            <Link key={stat.label} href={stat.href} className="focus-visible:outline-none">
+            <Link key={stat.label} href={stat.href} className="block h-full focus-visible:outline-none">
               {content}
             </Link>
           );
         }
 
-        return <div key={stat.label}>{content}</div>;
+        return (
+          <div key={stat.label} className="h-full">
+            {content}
+          </div>
+        );
       })}
     </div>
   );

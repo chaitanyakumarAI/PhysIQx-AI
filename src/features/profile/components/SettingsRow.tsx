@@ -16,6 +16,7 @@ import {
   Camera,
   Activity,
   MessageSquare,
+  Settings,
   type LucideIcon,
 } from "lucide-react";
 import { iconSize } from "@/constants/icons";
@@ -43,6 +44,7 @@ const settingsIcon: Record<SettingsIconId, LucideIcon> = {
   "log-out": LogOut,
   cloud: Cloud,
   message: MessageSquare,
+  settings: Settings,
 };
 
 export function SettingsRow({ item, className }: SettingsRowProps) {

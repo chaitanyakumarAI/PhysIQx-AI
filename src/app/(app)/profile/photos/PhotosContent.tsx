@@ -141,8 +141,8 @@ export function PhotosContent() {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link
-              href="/profile"
-              aria-label="Back to Profile"
+              href="/profile/settings"
+              aria-label="Back to Settings"
               className="grid size-11 place-items-center rounded-full text-foreground-secondary transition-colors hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
             >
               <ArrowLeft size={iconSize.sm} aria-hidden />
