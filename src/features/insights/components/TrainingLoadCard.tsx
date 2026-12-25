@@ -24,16 +24,17 @@ export interface TrainingLoadCardProps {
 export function TrainingLoadCard({ load, href, className }: TrainingLoadCardProps) {
   const body = (
     <>
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-full bg-white/[0.06] text-foreground">
+      {/* Narrow screens with large text: the badge drops below the title, whole. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/[0.06] text-foreground">
             <Activity size={iconSize.sm} aria-hidden />
           </span>
-          <h3 className="text-sm font-bold">Training load</h3>
+          <h3 className="whitespace-nowrap text-sm font-bold">Training load</h3>
         </div>
         <span
           className={cn(
-            "rounded-full px-2.5 py-0.5 text-xs font-semibold",
+            "shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold",
             statusTone[load.status],
           )}
         >
@@ -43,22 +44,22 @@ export function TrainingLoadCard({ load, href, className }: TrainingLoadCardProp
       <p className="text-sm">{load.headline}</p>
       <p className="text-sm text-foreground-secondary">{load.advice}</p>
       <dl className="grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-xl bg-surface-elevated/60 p-2.5">
-          <dt className="text-[11px] text-foreground-secondary">This week</dt>
+        <div className="flex flex-col justify-between gap-1 rounded-xl bg-surface-elevated/60 p-2.5">
+          <dt className="text-[11px] leading-tight text-foreground-secondary">This week</dt>
           <dd className="font-display text-base font-bold tabular-nums">
             {(load.weekVolumeKg / 1000).toFixed(1)} t
           </dd>
         </div>
-        <div className="rounded-xl bg-surface-elevated/60 p-2.5">
-          <dt className="text-[11px] text-foreground-secondary">4-wk avg</dt>
+        <div className="flex flex-col justify-between gap-1 rounded-xl bg-surface-elevated/60 p-2.5">
+          <dt className="text-[11px] leading-tight text-foreground-secondary">4-wk avg</dt>
           <dd className="font-display text-base font-bold tabular-nums">
             {load.baselineWeeklyVolumeKg !== null
               ? `${(load.baselineWeeklyVolumeKg / 1000).toFixed(1)} t`
               : "—"}
           </dd>
         </div>
-        <div className="rounded-xl bg-surface-elevated/60 p-2.5">
-          <dt className="text-[11px] text-foreground-secondary">Days in a row</dt>
+        <div className="flex flex-col justify-between gap-1 rounded-xl bg-surface-elevated/60 p-2.5">
+          <dt className="text-[11px] leading-tight text-foreground-secondary">Days in a row</dt>
           <dd className="font-display text-base font-bold tabular-nums">
             {load.consecutiveTrainingDays}
           </dd>

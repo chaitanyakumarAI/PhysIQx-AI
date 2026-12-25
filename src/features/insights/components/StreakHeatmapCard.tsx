@@ -120,8 +120,8 @@ export function StreakHeatmapCard({ ledger, todayIso, className }: StreakHeatmap
     <Card padding="md" className={cn("flex flex-col gap-4", className)}>
       <dl className="grid grid-cols-3 gap-2">
         {stats.map((stat) => (
-          <div key={stat.label} className="rounded-2xl bg-white/[0.03] px-3 py-2.5">
-            <dt className="text-[11px] text-foreground-secondary">{stat.label}</dt>
+          <div key={stat.label} className="flex flex-col justify-between rounded-2xl bg-white/[0.03] px-3 py-2.5">
+            <dt className="text-[11px] leading-tight text-foreground-secondary">{stat.label}</dt>
             <dd className="mt-0.5 flex items-baseline gap-1">
               {stat.icon && calendar.currentStreak > 0 && (
                 <Flame size={14} className="self-center text-brand" aria-hidden />
