@@ -106,6 +106,10 @@ sign-up confirmations or reset links.
    `.env.local`:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - Optional: `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, the Supabase Google OAuth
+     client's ID. It switches on Google's own sign-in button, so the account
+     picker names this site instead of the Supabase domain. First add the
+     site to the client's Authorized JavaScript origins (docs/MOBILE_REVIEW.md).
 3. Deploy. If the import flow skipped the variables, add them in
    **Settings → Environment Variables**, then **Deployments → ⋯ → Redeploy**
    with *Use existing Build Cache* unticked: `NEXT_PUBLIC_*` values are
