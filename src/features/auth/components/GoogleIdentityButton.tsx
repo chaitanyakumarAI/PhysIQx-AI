@@ -60,6 +60,8 @@ export function GoogleIdentityButton({ onUnavailable, onError }: GoogleIdentityB
           text: "continue_with",
           logo_alignment: "center",
           width: Math.min(MAX_WIDTH, Math.round(parent.getBoundingClientRect().width)),
+          // Match the app's language, not the phone's.
+          locale: document.documentElement.lang || "en",
         });
       } catch {
         if (active) onUnavailable();
@@ -74,7 +76,9 @@ export function GoogleIdentityButton({ onUnavailable, onError }: GoogleIdentityB
 
   return (
     <div className="relative flex min-h-11 justify-center">
-      <div ref={container} className="flex w-full justify-center" aria-busy={signingIn} />
+      {/* Google's frame is a light page; on our dark color-scheme the browser
+          would paint a white box behind it, so the container matches it. */}
+      <div ref={container} className="flex w-full justify-center [color-scheme:light]" aria-busy={signingIn} />
       {signingIn && (
         <p role="status" className="absolute inset-0 grid place-items-center rounded-full bg-background/80 text-sm font-semibold">
           Signing in…

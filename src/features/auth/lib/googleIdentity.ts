@@ -25,6 +25,8 @@ interface GoogleButtonOptions {
   text: "continue_with" | "signin_with";
   logo_alignment: "left" | "center";
   width: number;
+  /** Button language; without it Google follows the browser's. */
+  locale: string;
 }
 
 interface GoogleIdApi {
