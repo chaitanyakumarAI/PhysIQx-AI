@@ -1,94 +1,47 @@
-import { describe, it, expect, beforeEach } from "vitest";
-import { useNotificationStore, SEED_NOTIFICATIONS } from "./notificationStore";
-import { useProfileStore } from "./profileStore";
+import { beforeEach, describe, expect, it } from "vitest";
+import { addDaysIso, todayIso } from "@/lib/dates";
+import type { InboxItem } from "@/lib/notifications";
+import { isUnread, useNotificationStore } from "./notificationStore";
+
+const item = (id: string, date: string): InboxItem => ({
+  id,
+  kind: "cheer",
+  category: "social",
+  title: id,
+  body: "",
+  href: "/compete",
+  date,
+});
 
 describe("notificationStore", () => {
   beforeEach(() => {
-    useProfileStore.setState({ demoMode: true });
-    useNotificationStore.setState({
-      isOpen: false,
-      filterCategory: "all",
-      readIds: [],
-      dismissedIds: [],
-      customNotifications: [],
-    });
+    useNotificationStore.setState({ isOpen: false, filter: "all", readIds: [], dismissedIds: [], social: [], startedOn: null });
   });
 
-  it("shows the sample inbox only in sample-data mode", () => {
-    useProfileStore.setState({ demoMode: false });
-    const { getUnreadCount, getAllNotifications } = useNotificationStore.getState();
-    expect(getAllNotifications()).toEqual([]);
-    expect(getUnreadCount()).toBe(0);
-  });
-
-  it("initializes with zero read IDs and calculates unread seed count", () => {
-    const { getUnreadCount, getAllNotifications } = useNotificationStore.getState();
-    const count = getUnreadCount();
-    expect(count).toBe(SEED_NOTIFICATIONS.length);
-    expect(getAllNotifications().length).toBe(SEED_NOTIFICATIONS.length);
-  });
-
-  it("marks a specific notification as read and decrements unread count", () => {
-    const { markAsRead } = useNotificationStore.getState();
-    const targetId = SEED_NOTIFICATIONS[0]!.id;
-
-    markAsRead(targetId);
-
+  it("counts events from before this device's inbox began as read", () => {
+    useNotificationStore.getState().start("2026-12-10");
+    useNotificationStore.getState().start("2026-12-20"); // only the first look counts
     const state = useNotificationStore.getState();
-    expect(state.readIds).toContain(targetId);
-    expect(state.getUnreadCount()).toBe(SEED_NOTIFICATIONS.length - 1);
+    expect(state.startedOn).toBe("2026-12-10");
+    expect(isUnread(item("old", "2026-12-01"), state)).toBe(false);
+    expect(isUnread(item("new", "2026-12-12"), state)).toBe(true);
   });
 
-  it("marks all notifications as read", () => {
-    const { markAllAsRead } = useNotificationStore.getState();
-
-    markAllAsRead();
-
-    const state = useNotificationStore.getState();
-    expect(state.getUnreadCount()).toBe(0);
-    expect(state.readIds.length).toBe(SEED_NOTIFICATIONS.length);
-  });
-
-  it("dismisses a notification and removes it from active list", () => {
-    const { dismissNotification } = useNotificationStore.getState();
-    const targetId = SEED_NOTIFICATIONS[0]!.id;
-
-    dismissNotification(targetId);
-
-    const remaining = useNotificationStore.getState().getAllNotifications();
-    expect(remaining.some((n) => n.id === targetId)).toBe(false);
-    expect(remaining.length).toBe(SEED_NOTIFICATIONS.length - 1);
-  });
-
-  it("adds and prioritizes a new dynamic notification", () => {
-    const { addNotification } = useNotificationStore.getState();
-
-    addNotification({
-      id: "notif-pr-test",
-      type: "score_recap",
-      title: "New Bench 1RM!",
-      body: "You pressed 102.5 kg.",
-      deepLink: "/train/exercises/ex-bench-press",
-      priority: "high",
-      category: "training",
-      createdAt: new Date(Date.now() + 1000).toISOString(),
-    });
-
-    const all = useNotificationStore.getState().getAllNotifications();
-    expect(all[0]?.id).toBe("notif-pr-test");
-  });
-
-  it("controls drawer open and close states", () => {
+  it("marks everything listed as read and forgets dismissals that left the list", () => {
     const store = useNotificationStore.getState();
-    expect(store.isOpen).toBe(false);
+    store.dismiss("gone");
+    store.dismiss("kept");
+    useNotificationStore.getState().markAllRead(["kept", "a", "b"]);
+    const state = useNotificationStore.getState();
+    expect(state.readIds).toEqual(["kept", "a", "b"]);
+    expect(state.dismissedIds).toEqual(["kept"]);
+  });
 
-    store.openDrawer();
-    expect(useNotificationStore.getState().isOpen).toBe(true);
-
-    store.closeDrawer();
-    expect(useNotificationStore.getState().isOpen).toBe(false);
-
-    store.toggleDrawer();
-    expect(useNotificationStore.getState().isOpen).toBe(true);
+  it("remembers friends' items once and drops them after 30 days", () => {
+    const today = todayIso();
+    const fresh = item("cheer:1", today);
+    const stale = item("cheer:0", addDaysIso(today, -45));
+    useNotificationStore.getState().rememberSocial([fresh, stale, fresh]);
+    expect(useNotificationStore.getState().social.map((entry) => entry.id)).toEqual(["cheer:1"]);
   });
 });

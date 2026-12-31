@@ -1,273 +1,275 @@
 "use client";
-import { useEffect, useMemo, useId } from "react";
+
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Bell,
-  X,
-  CheckCheck,
+  CalendarCheck,
+  CheckCircle2,
+  Dumbbell,
   Flame,
+  Hand,
+  PartyPopper,
+  Play,
+  Settings,
+  Share2,
+  Shield,
+  Sparkles,
+  Stamp,
   Trophy,
-  Target,
-  ShieldAlert,
-  ArrowRight,
-  Inbox,
+  Users,
+  X,
+  type LucideIcon,
 } from "lucide-react";
-
-
+import { iconSize } from "@/constants/icons";
+import { parseLocalIso, weekMondayIso } from "@/lib/dates";
+import { groupInbox, type InboxItem, type InboxKind } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
-import {
-  useNotificationStore,
-  type NotificationCategory,
-} from "@/store/notificationStore";
+import { useNotificationStore, type InboxFilter } from "@/store/notificationStore";
+import { useInbox } from "../hooks/useInbox";
 
-function formatRelativeTime(isoString: string): string {
-  try {
-    const diffMs = Date.now() - new Date(isoString).getTime();
-    const diffMinutes = Math.floor(diffMs / 60000);
-    if (diffMinutes < 1) return "Just now";
-    if (diffMinutes < 60) return `${diffMinutes}m ago`;
-    const diffHours = Math.floor(diffMinutes / 60);
-    if (diffHours < 24) return `${diffHours}h ago`;
-    const diffDays = Math.floor(diffHours / 24);
-    return `${diffDays}d ago`;
-  } catch {
-    return "Recently";
-  }
-}
+const KIND_STYLE: Record<InboxKind, { icon: LucideIcon; tile: string }> = {
+  resume: { icon: Play, tile: "bg-brand text-background" },
+  "streak-risk": { icon: Flame, tile: "bg-warning/15 text-warning" },
+  "workout-open": { icon: Dumbbell, tile: "bg-warning/15 text-warning" },
+  pr: { icon: Trophy, tile: "bg-brand/15 text-brand" },
+  quest: { icon: CheckCircle2, tile: "bg-brand/15 text-brand" },
+  sweep: { icon: Sparkles, tile: "bg-brand/15 text-brand" },
+  stamp: { icon: Stamp, tile: "bg-legendary/15 text-legendary" },
+  "week-goal": { icon: CalendarCheck, tile: "bg-brand/15 text-brand" },
+  "iron12-week": { icon: Shield, tile: "bg-brand/15 text-brand" },
+  "iron12-done": { icon: Shield, tile: "bg-legendary/15 text-legendary" },
+  streak: { icon: Flame, tile: "bg-brand/15 text-brand" },
+  cheer: { icon: PartyPopper, tile: "bg-info/15 text-info" },
+  nudge: { icon: Hand, tile: "bg-info/15 text-info" },
+  share: { icon: Share2, tile: "bg-info/15 text-info" },
+  circle: { icon: Users, tile: "bg-info/15 text-info" },
+};
 
-function getNotificationIcon(type: string) {
-  switch (type) {
-    case "streak_risk":
-      return <Flame size={16} className="text-warning" />;
-    case "challenge_update":
-      return <Trophy size={16} className="text-legendary" />;
-    case "mission_reminder":
-    case "session_resume":
-      return <Target size={16} className="text-brand" />;
-    case "score_recap":
-    default:
-      return <ShieldAlert size={16} className="text-info" />;
-  }
-}
-
-const CATEGORY_TABS: { id: NotificationCategory; label: string }[] = [
+const FILTERS: { id: InboxFilter; label: string }[] = [
   { id: "all", label: "All" },
-  { id: "alerts", label: "Alerts" },
-  { id: "training", label: "Training" },
-  { id: "social", label: "Social" },
+  { id: "progress", label: "Progress" },
+  { id: "social", label: "Friends" },
 ];
 
-export function NotificationCenter() {
-  const isOpen = useNotificationStore((state) => state.isOpen);
+/** "5m" or "3h" today, the weekday this week, the date before that. */
+function timeLabel(item: InboxItem, todayIso: string): string | null {
+  if (item.date !== todayIso) {
+    const date = parseLocalIso(item.date);
+    return item.date >= weekMondayIso(todayIso)
+      ? date.toLocaleDateString("en-US", { weekday: "short" })
+      : date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  }
+  if (!item.at) return null;
+  const minutes = Math.floor((Date.now() - new Date(item.at).getTime()) / 60_000);
+  if (minutes < 1) return "now";
+  if (minutes < 60) return `${minutes}m`;
+  return `${Math.floor(minutes / 60)}h`;
+}
+
+function InboxRow({
+  item,
+  unread,
+  todayIso,
+  onOpen,
+  onDismiss,
+}: {
+  item: InboxItem;
+  unread: boolean;
+  todayIso: string;
+  onOpen: () => void;
+  onDismiss: () => void;
+}) {
+  const { icon: Icon, tile } = KIND_STYLE[item.kind];
+  const time = timeLabel(item, todayIso);
+  return (
+    <li className={cn("relative flex items-stretch rounded-2xl transition-colors", unread ? "bg-brand/[0.06]" : "hover:bg-white/[0.03]")}>
+      <Link
+        href={item.href}
+        onClick={onOpen}
+        className="flex min-w-0 flex-1 items-start gap-3 rounded-2xl py-3 pl-3 pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/60"
+      >
+        <span className={cn("relative grid size-10 shrink-0 place-items-center rounded-xl", tile)}>
+          <Icon size={iconSize.sm} aria-hidden />
+          {unread && (
+            <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-brand ring-2 ring-surface" aria-label="New" />
+          )}
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="flex items-baseline justify-between gap-2">
+            <span className="text-sm font-semibold leading-snug">{item.title}</span>
+            {time && <span className="shrink-0 text-[11px] tabular-nums text-foreground-muted">{time}</span>}
+          </span>
+          <span className="text-xs leading-relaxed text-foreground-secondary">{item.body}</span>
+        </span>
+      </Link>
+      <button
+        type="button"
+        onClick={onDismiss}
+        aria-label={`Dismiss: ${item.title}`}
+        className="grid w-9 shrink-0 place-items-center rounded-2xl text-foreground-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/60"
+      >
+        <X size={14} aria-hidden />
+      </button>
+    </li>
+  );
+}
+
+/** The open sheet. Mounted only while open, so the inbox is derived only then. */
+function InboxSheet() {
   const closeDrawer = useNotificationStore((state) => state.closeDrawer);
-  const filterCategory = useNotificationStore((state) => state.filterCategory);
-  const setFilterCategory = useNotificationStore((state) => state.setFilterCategory);
-  const readIds = useNotificationStore((state) => state.readIds);
-  const markAsRead = useNotificationStore((state) => state.markAsRead);
-  const markAllAsRead = useNotificationStore((state) => state.markAllAsRead);
-  const dismissNotification = useNotificationStore((state) => state.dismissNotification);
-  const getAllNotifications = useNotificationStore((state) => state.getAllNotifications);
+  const filter = useNotificationStore((state) => state.filter);
+  const setFilter = useNotificationStore((state) => state.setFilter);
+  const markAllRead = useNotificationStore((state) => state.markAllRead);
+  const dismiss = useNotificationStore((state) => state.dismiss);
+  const inbox = useInbox();
   const titleId = useId();
 
-  const notifications = useMemo(() => {
-    return getAllNotifications();
-  }, [getAllNotifications, isOpen]);
-
-  const filteredNotifications = useMemo(() => {
-    if (filterCategory === "all") return notifications;
-    return notifications.filter((n) => n.category === filterCategory);
-  }, [notifications, filterCategory]);
-
-  const unreadCount = useMemo(() => {
-    return notifications.filter((n) => !readIds.includes(n.id)).length;
-  }, [notifications, readIds]);
-
-  // Handle escape key
+  // What was new when the sheet opened stays marked until it closes.
+  const [newIds, setNewIds] = useState<Set<string> | null>(null);
   useEffect(() => {
-    if (!isOpen) return;
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        closeDrawer();
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, closeDrawer]);
+    if (inbox.ready && newIds === null) setNewIds(inbox.unreadIds);
+  }, [inbox.ready, inbox.unreadIds, newIds]);
+  const highlighted = newIds ?? inbox.unreadIds;
 
-  if (!isOpen) return null;
+  // Closing counts as having seen everything listed: once, on close, with
+  // the list as it was then (marking read changes the list itself).
+  const listed = useRef<string[] | null>(null);
+  useEffect(() => {
+    if (inbox.ready) listed.current = inbox.allIds;
+  }, [inbox.ready, inbox.allIds]);
+  useEffect(
+    () => () => {
+      if (listed.current) markAllRead(listed.current);
+    },
+    [markAllRead],
+  );
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && closeDrawer();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [closeDrawer]);
+
+  const hasProgress = inbox.items.some((item) => item.category === "progress");
+  const hasSocial = inbox.items.some((item) => item.category === "social");
+  const showFilters = hasProgress && hasSocial;
+  const activeFilter = showFilters ? filter : "all";
+  const visible = useMemo(
+    () =>
+      inbox.items.filter(
+        (item) => activeFilter === "all" || item.category === "now" || item.category === activeFilter,
+      ),
+    [inbox.items, activeFilter],
+  );
+  const groups = groupInbox(visible, inbox.todayIso);
+  const newCount = inbox.items.filter((item) => highlighted.has(item.id)).length;
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-[90] flex items-end justify-end bg-black/75 p-0 backdrop-blur-sm sm:items-start sm:p-4"
+      className="fixed inset-0 z-[90] flex items-end justify-end bg-black/70 backdrop-blur-sm sm:items-start sm:p-4"
       onClick={closeDrawer}
     >
       <div
-        onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[90vh] w-full flex-col rounded-t-2xl border border-border/80 bg-surface sm:max-w-md sm:rounded-2xl shadow-2xl animate-in slide-in-from-bottom sm:slide-in-from-right duration-200"
+        onClick={(event) => event.stopPropagation()}
+        className="flex max-h-[88dvh] w-full flex-col rounded-t-3xl border border-white/[0.08] bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl animate-in slide-in-from-bottom duration-200 sm:max-h-[calc(100dvh-2rem)] sm:max-w-md sm:rounded-3xl sm:pb-0 sm:slide-in-from-right"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-border/60 p-4">
-          <div className="flex items-center gap-2.5">
-            <div className="relative grid size-9 place-items-center rounded-full bg-brand/15 text-brand">
-              <Bell size={18} />
-              {unreadCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-brand text-[10px] font-bold text-background">
-                  {unreadCount}
-                </span>
-              )}
-            </div>
-            <div>
-              <h2 id={titleId} className="font-display text-base font-bold text-foreground">
-                Activity & Alerts
-              </h2>
-              <p className="text-[11px] text-foreground-secondary">
-                {unreadCount > 0 ? `${unreadCount} unread updates` : "All notifications caught up"}
-              </p>
-            </div>
-          </div>
+        <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-white/15 sm:hidden" aria-hidden />
 
-          <div className="flex items-center gap-1">
-            {unreadCount > 0 && (
-              <button
-                type="button"
-                onClick={markAllAsRead}
-                aria-label="Mark all notifications as read"
-                className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-foreground-secondary hover:bg-surface-elevated hover:text-foreground"
-              >
-                <CheckCheck size={14} />
-                <span>Mark read</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={closeDrawer}
-              aria-label="Close notification center"
-              className="grid size-8 place-items-center rounded-full text-foreground-secondary hover:bg-surface-elevated hover:text-foreground"
-            >
-              <X size={16} />
-            </button>
+        <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-4">
+          <div className="min-w-0">
+            <h2 id={titleId} className="font-display text-xl font-bold">
+              Notifications
+            </h2>
+            <p className="text-xs text-foreground-secondary">
+              {newCount > 0 ? `${newCount} new` : inbox.items.length > 0 ? "You're up to date" : "Nothing here yet"}
+            </p>
           </div>
+          <button
+            type="button"
+            onClick={closeDrawer}
+            aria-label="Close notifications"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-white/[0.06] text-foreground-secondary transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+          >
+            <X size={iconSize.xs} aria-hidden />
+          </button>
         </div>
 
-        {/* Filter Category Chips */}
-        <div className="flex items-center gap-1.5 border-b border-border/60 px-4 py-2 bg-surface-elevated/40">
-          {CATEGORY_TABS.map((tab) => {
-            const isActive = filterCategory === tab.id;
-            return (
+        {showFilters && (
+          <div className="flex gap-1.5 px-5 pb-3" role="tablist" aria-label="Show">
+            {FILTERS.map((option) => (
               <button
-                key={tab.id}
+                key={option.id}
                 type="button"
-                onClick={() => setFilterCategory(tab.id)}
+                role="tab"
+                aria-selected={activeFilter === option.id}
+                onClick={() => setFilter(option.id)}
                 className={cn(
-                  "rounded-full px-3 py-1 text-xs font-semibold transition-all",
-                  isActive
-                    ? "bg-brand text-background font-bold shadow-sm"
-                    : "text-foreground-secondary hover:bg-surface hover:text-foreground",
+                  "min-h-9 rounded-full px-3.5 text-xs font-semibold transition-colors",
+                  activeFilter === option.id
+                    ? "bg-foreground text-background"
+                    : "bg-white/[0.05] text-foreground-secondary hover:text-foreground",
                 )}
               >
-                {tab.label}
+                {option.label}
               </button>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        )}
 
-        {/* Notification Feed List */}
-        <div className="flex-1 overflow-y-auto divide-y divide-border/40 p-2 max-h-[60vh]">
-          {filteredNotifications.length === 0 ? (
-            <div className="flex flex-col items-center justify-center p-8 text-center gap-3">
-              <div className="grid size-14 place-items-center rounded-full bg-surface-elevated text-foreground-secondary">
-                <Inbox size={28} />
-              </div>
-              <div>
-                <p className="font-display text-sm font-bold text-foreground">
-                  You&apos;re all caught up!
-                </p>
-                <p className="text-xs text-foreground-secondary mt-1 max-w-[240px]">
-                  No active alerts in this section. New personal records and challenge updates will appear here.
-                </p>
-              </div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-3 pb-3">
+          {!inbox.ready ? null : groups.length === 0 ? (
+            <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
+              <span className="grid size-14 place-items-center rounded-2xl bg-white/[0.05] text-foreground-secondary">
+                <Bell size={iconSize.md} aria-hidden />
+              </span>
+              <p className="font-display font-bold">Nothing new yet</p>
+              <p className="max-w-[17rem] text-xs leading-relaxed text-foreground-secondary">
+                New personal records, finished quests, stamps, Iron 12 weeks and cheers from friends show up here.
+              </p>
             </div>
           ) : (
-            filteredNotifications.map((notification) => {
-              const isUnread = !readIds.includes(notification.id);
-              return (
-                <div
-                  key={notification.id}
-                  className={cn(
-                    "group relative flex items-start gap-3 rounded-card p-3 transition-colors",
-                    isUnread ? "bg-brand/5 hover:bg-brand/10" : "hover:bg-surface-elevated/60",
-                  )}
-                >
-                  {/* Icon Indicator */}
-                  <div className="relative mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-surface-elevated border border-border/60">
-                    {getNotificationIcon(notification.type)}
-                    {isUnread && (
-                      <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-brand ring-2 ring-background animate-pulse" />
-                    )}
-                  </div>
-
-                  {/* Body Content */}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-bold text-foreground truncate">
-                        {notification.title}
-                      </p>
-                      <span className="shrink-0 text-[10px] text-foreground-secondary">
-                        {formatRelativeTime(notification.createdAt)}
-                      </span>
-                    </div>
-
-                    <p className="mt-1 text-xs text-foreground-secondary leading-relaxed">
-                      {notification.body}
-                    </p>
-
-                    {/* Action Deep-link */}
-                    {notification.deepLink && (
-                      <div className="mt-2 flex items-center gap-2">
-                        <Link
-                          href={notification.deepLink}
-                          onClick={() => {
-                            markAsRead(notification.id);
-                            closeDrawer();
-                          }}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
-                        >
-                          <span>Open</span>
-                          <ArrowRight size={12} />
-                        </Link>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Dismiss button */}
-                  <button
-                    type="button"
-                    onClick={() => dismissNotification(notification.id)}
-                    aria-label="Dismiss notification"
-                    className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-foreground-secondary hover:text-foreground"
-                  >
-                    <X size={14} />
-                  </button>
-                </div>
-              );
-            })
+            groups.map((group) => (
+              <section key={group.label} aria-label={group.label} className="mb-2">
+                <h3 className="px-2 pb-1.5 pt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground-muted">
+                  {group.label}
+                </h3>
+                <ul className="flex flex-col gap-1">
+                  {group.items.map((item) => (
+                    <InboxRow
+                      key={item.id}
+                      item={item}
+                      unread={highlighted.has(item.id)}
+                      todayIso={inbox.todayIso}
+                      onOpen={closeDrawer}
+                      onDismiss={() => dismiss(item.id)}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ))
           )}
         </div>
 
-        {/* Footer */}
-        <div className="border-t border-border/60 p-3 bg-surface-elevated/40 text-center">
+        <div className="border-t border-white/[0.06] px-5 py-3">
           <Link
             href="/profile/settings/notifications"
             onClick={closeDrawer}
-            className="text-xs text-foreground-secondary hover:text-foreground font-medium transition-colors"
+            className="flex min-h-10 items-center justify-center gap-2 text-xs font-semibold text-foreground-secondary transition-colors hover:text-foreground"
           >
-            Manage notification preferences →
+            <Settings size={14} aria-hidden />
+            Notification settings
           </Link>
         </div>
       </div>
     </div>
   );
+}
+
+export function NotificationCenter() {
+  const isOpen = useNotificationStore((state) => state.isOpen);
+  return isOpen ? <InboxSheet /> : null;
 }

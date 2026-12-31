@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Flame, Bell, Trophy } from "lucide-react";
 import { UserAvatar } from "@/features/shared/components/UserAvatar";
 import { Badge } from "@/components/ui/Badge";
 import { iconSize } from "@/constants/icons";
 import { cn } from "@/lib/utils";
+import { useInbox } from "@/features/notifications/hooks/useInbox";
 import { useNotificationStore } from "@/store/notificationStore";
 
 export interface WelcomeHeaderProps extends React.ComponentProps<"header"> {
@@ -34,17 +34,8 @@ export function WelcomeHeader({
   const atPersonalBest =
     streakDays >= 3 && bestStreakDays !== undefined && streakDays >= bestStreakDays;
   const openDrawer = useNotificationStore((state) => state.openDrawer);
-  const readIds = useNotificationStore((state) => state.readIds);
-  const getAllNotifications = useNotificationStore((state) => state.getAllNotifications);
-
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const unreadCount = mounted
-    ? getAllNotifications().filter((n) => !readIds.includes(n.id)).length
-    : 0;
+  const { unreadIds, ready } = useInbox();
+  const unreadCount = ready ? unreadIds.size : 0;
 
   return (
     <header
@@ -103,8 +94,8 @@ export function WelcomeHeader({
         >
           <Bell size={18} />
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-brand text-[10px] font-bold text-background shadow-sm animate-pulse">
-              {unreadCount}
+            <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold leading-none text-background ring-2 ring-background">
+              {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
         </button>

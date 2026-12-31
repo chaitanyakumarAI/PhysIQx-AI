@@ -6,7 +6,7 @@ import { Switch } from "@/components/ui/Switch";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { SettingsPageHeader } from "@/features/profile/components/SettingsPageHeader";
 import { useProfileStore } from "@/store/profileStore";
-import { DEFAULT_NOTIFICATION_PREFERENCES } from "@/lib/notifications";
+import { DEFAULT_NOTIFICATION_PREFERENCES, NOTIFICATION_SWITCHES } from "@/lib/notifications";
 
 interface NotificationPref {
   id: string;
@@ -14,31 +14,32 @@ interface NotificationPref {
   description: string;
 }
 
+// Every switch here controls something in the inbox (lib/notifications).
 const prefs: NotificationPref[] = [
   {
-    id: "mission-reminders",
-    label: "Mission reminders",
-    description: "A nudge when today's workout hasn't started yet",
+    id: NOTIFICATION_SWITCHES.reminders,
+    label: "Workout reminders",
+    description: "In the evening, when today's workout from your plan hasn't started",
   },
   {
-    id: "streak-risk",
-    label: "Streak risk alerts",
-    description: "Heads up before a streak is about to break",
+    id: NOTIFICATION_SWITCHES.streak,
+    label: "Streak alerts",
+    description: "When skipping today would end your streak",
   },
   {
-    id: "challenge-results",
-    label: "Challenge results",
-    description: "Weekly challenge standings and rewards",
+    id: NOTIFICATION_SWITCHES.progress,
+    label: "Records and rewards",
+    description: "Personal records, quests, stamps, weekly goals and Iron 12 weeks",
   },
   {
-    id: "circle-activity",
-    label: "Circle activity",
-    description: "When someone in your circle hits a PR or unlocks an achievement",
+    id: NOTIFICATION_SWITCHES.friends,
+    label: "Friends",
+    description: "Cheers, nudges and plans friends share with you",
   },
   {
-    id: "ai-coach",
-    label: "Coach insights",
-    description: "New insights about your training and recovery",
+    id: NOTIFICATION_SWITCHES.circle,
+    label: "Circle milestones",
+    description: "When a friend sets a PR, hits their week or banks an Iron 12 week",
   },
 ];
 
@@ -65,7 +66,7 @@ export function NotificationsContent() {
               <p className="text-sm text-foreground-secondary">{pref.description}</p>
             </div>
             <Switch
-              checked={activePrefs[pref.id] ?? false}
+              checked={activePrefs[pref.id] ?? DEFAULT_NOTIFICATION_PREFERENCES[pref.id] ?? false}
               onChange={(checked) => updateStorePrefs({ [pref.id]: checked })}
               label={pref.label}
             />

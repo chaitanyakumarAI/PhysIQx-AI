@@ -1,165 +1,101 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { AppNotification } from "@/lib/notifications";
-import { useProfileStore } from "./profileStore";
+import { addDaysIso, todayIso } from "@/lib/dates";
+import { INBOX_DAYS, type InboxItem } from "@/lib/notifications";
 
-export type NotificationCategory = "all" | "alerts" | "training" | "social";
-
-export interface CustomNotification extends AppNotification {
-  category?: NotificationCategory;
-}
+export type InboxFilter = "all" | "progress" | "social";
 
 /**
- * The sample athlete's inbox. These describe the sample data (a 7-day
- * streak, a challenge rank, a readiness score), so they show only in
- * sample-data mode: a real athlete's bell starts empty and fills with what
- * actually happened to them.
+ * The inbox itself is derived (lib/notifications); this keeps only what the
+ * derivation can't know: what's been read or dismissed, friends' items the
+ * server has already forgotten, and when this device's inbox began (older
+ * events count as read, so the first open isn't a wall of unread).
  */
-export const SEED_NOTIFICATIONS: CustomNotification[] = [
-  {
-    id: "notif-seed-welcome-streak",
-    type: "streak_risk",
-    title: "🔥 7-Day Consistency Flame",
-    body: "Your 7-day streak is blazing! Log today's planned session to extend your momentum.",
-    deepLink: "/home",
-    priority: "high",
-    category: "alerts",
-    createdAt: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
-  },
-  {
-    id: "notif-seed-challenge-standings",
-    type: "challenge_update",
-    title: "⚡ Volume King Leaderboard",
-    body: "You're in the Top 8% of the Volume King challenge with 24,800 kg logged!",
-    deepLink: "/compete/challenges/challenge-volume-king",
-    priority: "normal",
-    category: "social",
-    createdAt: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: "notif-seed-mission-reminder",
-    type: "mission_reminder",
-    title: "🎯 Upper Body Hypertrophy Ready",
-    body: "Coach Nyra prepared your workout: Bench Press, Incline DB, Lat Pulldowns. Tap to begin.",
-    deepLink: "/train",
-    priority: "normal",
-    category: "training",
-    createdAt: new Date(Date.now() - 6 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: "notif-seed-recovery-ready",
-    type: "score_recap",
-    title: "🛡️ Optimal Readiness (88%)",
-    body: "Systemic recovery is green across sleep and training impulse. Prime state for heavy sets.",
-    deepLink: "/insights/recovery",
-    priority: "low",
-    category: "training",
-    createdAt: new Date(Date.now() - 24 * 3600 * 1000).toISOString(),
-  },
-];
-
 interface NotificationState {
   isOpen: boolean;
-  filterCategory: NotificationCategory;
+  filter: InboxFilter;
   readIds: string[];
   dismissedIds: string[];
-  customNotifications: CustomNotification[];
+  /** Social items seen from the friends inbox, kept for INBOX_DAYS. */
+  social: InboxItem[];
+  /** The day this device's inbox started; null until the first look. */
+  startedOn: string | null;
 
-  // Actions
   openDrawer: () => void;
   closeDrawer: () => void;
-  toggleDrawer: () => void;
-  setFilterCategory: (category: NotificationCategory) => void;
-  markAsRead: (id: string) => void;
-  markAllAsRead: () => void;
-  dismissNotification: (id: string) => void;
-  addNotification: (notification: CustomNotification) => void;
-  clearAll: () => void;
+  setFilter: (filter: InboxFilter) => void;
+  start: (todayIso: string) => void;
+  /** Everything on the list now has been seen; ids that left it are pruned. */
+  markAllRead: (ids: string[]) => void;
+  dismiss: (id: string) => void;
+  rememberSocial: (items: InboxItem[]) => void;
+}
 
-  // Computed helper
-  getAllNotifications: () => CustomNotification[];
-  getUnreadCount: () => number;
+export function isUnread(item: InboxItem, state: Pick<NotificationState, "readIds" | "startedOn">): boolean {
+  if (state.readIds.includes(item.id)) return false;
+  return state.startedOn === null || item.date >= state.startedOn;
 }
 
 export const useNotificationStore = create<NotificationState>()(
   persist(
     (set, get) => ({
       isOpen: false,
-      filterCategory: "all",
+      filter: "all",
       readIds: [],
       dismissedIds: [],
-      customNotifications: [],
+      social: [],
+      startedOn: null,
 
       openDrawer: () => set({ isOpen: true }),
       closeDrawer: () => set({ isOpen: false }),
-      toggleDrawer: () => set((state) => ({ isOpen: !state.isOpen })),
-
-      setFilterCategory: (category) => set({ filterCategory: category }),
-
-      markAsRead: (id) =>
-        set((state) => {
-          if (state.readIds.includes(id)) return state;
-          return { readIds: [...state.readIds, id] };
-        }),
-
-      markAllAsRead: () => {
-        const all = get().getAllNotifications();
-        const allIds = all.map((n) => n.id);
-        set({ readIds: Array.from(new Set([...get().readIds, ...allIds])) });
+      setFilter: (filter) => set({ filter }),
+      start: (today) => {
+        if (get().startedOn === null) set({ startedOn: today });
       },
 
-      dismissNotification: (id) =>
+      markAllRead: (ids) =>
+        set((state) => {
+          const keep = new Set(ids);
+          const same = ids.length === state.readIds.length && ids.every((id) => state.readIds.includes(id));
+          if (same && state.dismissedIds.every((id) => keep.has(id))) return state;
+          return {
+            readIds: ids,
+            dismissedIds: state.dismissedIds.filter((id) => keep.has(id)),
+          };
+        }),
+
+      dismiss: (id) =>
         set((state) => ({
-          dismissedIds: state.dismissedIds.includes(id)
-            ? state.dismissedIds
-            : [...state.dismissedIds, id],
+          dismissedIds: state.dismissedIds.includes(id) ? state.dismissedIds : [...state.dismissedIds, id],
           readIds: state.readIds.includes(id) ? state.readIds : [...state.readIds, id],
         })),
 
-      addNotification: (notification) =>
-        set((state) => ({
-          customNotifications: [
-            notification,
-            ...state.customNotifications.filter((n) => n.id !== notification.id),
-          ],
-        })),
-
-      clearAll: () => {
-        const all = get().getAllNotifications();
-        set({
-          dismissedIds: all.map((n) => n.id),
-          readIds: all.map((n) => n.id),
-        });
-      },
-
-      getAllNotifications: () => {
-        const state = get();
-        const samples = useProfileStore.getState().demoMode ? SEED_NOTIFICATIONS : [];
-        const combined = [...state.customNotifications, ...samples];
-        // Deduplicate by ID and filter out dismissed
-        const map = new Map<string, CustomNotification>();
-        combined.forEach((n) => {
-          if (!map.has(n.id) && !state.dismissedIds.includes(n.id)) {
-            map.set(n.id, n);
+      rememberSocial: (items) =>
+        set((state) => {
+          const since = addDaysIso(todayIso(), -(INBOX_DAYS - 1));
+          const byId = new Map(state.social.map((item) => [item.id, item]));
+          let changed = false;
+          for (const item of items) {
+            if (!byId.has(item.id)) {
+              byId.set(item.id, item);
+              changed = true;
+            }
           }
-        });
-        return Array.from(map.values()).sort(
-          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-        );
-      },
-
-      getUnreadCount: () => {
-        const state = get();
-        const all = state.getAllNotifications();
-        return all.filter((n) => !state.readIds.includes(n.id)).length;
-      },
+          const kept = [...byId.values()].filter((item) => item.date >= since);
+          if (!changed && kept.length === state.social.length) return state;
+          return { social: kept };
+        }),
     }),
     {
       name: "physiqx-notifications-store-v1",
+      version: 2,
+      // v1 stored a fixed sample inbox and its ids; the inbox is derived now.
+      migrate: () => ({ readIds: [], dismissedIds: [], social: [], startedOn: null }),
       partialize: (state) => ({
         readIds: state.readIds,
         dismissedIds: state.dismissedIds,
-        customNotifications: state.customNotifications,
+        social: state.social,
+        startedOn: state.startedOn,
       }),
     },
   ),

@@ -97,6 +97,8 @@ Also fixed after round 1: Google's sign-in button followed the visitor's network
 
 - [x] 1 Insights: Training load and Strength standards
 - [x] 2 No zoom (live)
-- [ ] 3 Quests, stamp, Iron 12 (pilot first)
-- [ ] 4 "Also today" design (logic fixed)
-- [ ] 5 Notifications
+- [x] 3 Quests and stamp (pilot, approved), Iron 12 (numbered 12-week grid; this week as a bar)
+- [x] 4 "Also today": tips get a topic label ("Progression", "Weekly goal") instead of "Coach", an icon tile and their action
+- [x] 5 Notifications: inbox derived from the athlete's own data (`lib/notifications.ts`) plus friends' cheers, nudges and shares (`features/notifications`); same-day quests merge into one item; a weekly goal that's also an Iron 12 week shows once; events from before a device's first look count as read. New sheet: grab handle, Now / Today / Yesterday / This week / Earlier, whole-row links, visible dismiss. Settings switches now match what the inbox does.
+
+Checked on a production build at 360 and 393 px with a test athlete like the owner's (one bench session five weeks ago, 6 days a week) and one with a trained week, an Iron 12 run and records. Tests 418/418, type check clean, lint 0 errors.

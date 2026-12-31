@@ -57,8 +57,8 @@ const STATIC_COMMANDS: CommandItem[] = [
   },
   {
     id: "action-notifications",
-    title: "Activity & Alerts",
-    subtitle: "View notifications, challenge standings, and training updates",
+    title: "Notifications",
+    subtitle: "Records, quests, reminders and cheers from friends",
     category: "actions",
     icon: Bell,
     badge: "Center",
