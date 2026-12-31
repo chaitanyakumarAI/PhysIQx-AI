@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Share2, Shield } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { iconSize } from "@/constants/icons";
 import { addDaysIso, parseLocalIso } from "@/lib/dates";
 import {
@@ -37,23 +38,63 @@ const shortDate = (iso: string) =>
   parseLocalIso(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 
 const CELL: Record<Iron12Week["state"], string> = {
-  done: "bg-brand",
-  missed: "bg-foreground/15",
-  current: "border-2 border-brand/70",
-  upcoming: "bg-foreground/[0.06]",
+  done: "bg-brand text-background",
+  missed: "bg-foreground/[0.08] text-foreground-muted line-through",
+  current: "border-2 border-brand/80 text-brand",
+  upcoming: "bg-white/[0.04] text-foreground-muted",
 };
 
+const WEEK_LABEL: Record<Iron12Week["state"], string> = {
+  done: "banked",
+  missed: "missed",
+  current: "this week",
+  upcoming: "to come",
+};
+
+/** The twelve weeks as numbered cells: banked, missed, this week, to come. */
 function WeekGrid({ weeks }: { weeks: Iron12Week[] }) {
   return (
     <ol className="grid grid-cols-12 gap-1" aria-label="Iron 12 weeks">
       {weeks.map((week) => (
         <li
           key={week.index}
-          className={cn("h-3 rounded-sm", CELL[week.state])}
-          aria-label={`Week ${week.index}: ${week.state === "done" ? "banked" : week.state}`}
-        />
+          className={cn(
+            "grid h-7 place-items-center rounded-md text-[10px] font-bold tabular-nums",
+            CELL[week.state],
+          )}
+          aria-label={`Week ${week.index}: ${WEEK_LABEL[week.state]}`}
+        >
+          {week.index}
+        </li>
       ))}
     </ol>
+  );
+}
+
+/** The invite's picture of the deal: ten weeks to bank, two that can slip. */
+function InviteGrid() {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <ol className="grid grid-cols-12 gap-1" aria-hidden>
+        {Array.from({ length: IRON12_WEEKS }, (_, index) => (
+          <li
+            key={index}
+            className={cn(
+              "grid h-7 place-items-center rounded-md text-[10px] font-bold tabular-nums",
+              index < IRON12_NEEDED
+                ? "border border-brand/35 bg-brand/[0.08] text-brand/80"
+                : "border border-dashed border-white/15 text-foreground-muted",
+            )}
+          >
+            {index + 1}
+          </li>
+        ))}
+      </ol>
+      <div className="flex justify-between text-[11px] text-foreground-secondary">
+        <span>{IRON12_NEEDED} weeks to bank</span>
+        <span>{IRON12_WEEKS - IRON12_NEEDED} can slip</span>
+      </div>
+    </div>
   );
 }
 
@@ -72,14 +113,23 @@ function useInviteDismissed(todayIso: string): [boolean, () => void] {
   ];
 }
 
-function Header({ title, aside }: { title: string; aside?: string }) {
+function Header({ title, subtitle, pill }: { title: string; subtitle: string; pill?: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-3">
-      <h3 className="flex items-center gap-2 font-display text-lg font-bold">
-        <Shield size={iconSize.sm} className="text-brand" aria-hidden />
-        {title}
-      </h3>
-      {aside && <span className="text-xs font-semibold tabular-nums text-foreground-secondary">{aside}</span>}
+    <div className="flex items-start justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand/15 text-brand">
+          <Shield size={iconSize.sm} aria-hidden />
+        </span>
+        <div className="min-w-0">
+          <h3 className="font-display text-lg font-bold leading-tight">{title}</h3>
+          <p className="mt-0.5 text-xs text-foreground-secondary">{subtitle}</p>
+        </div>
+      </div>
+      {pill && (
+        <span className="shrink-0 rounded-full bg-white/[0.06] px-2.5 py-1 text-xs font-semibold tabular-nums text-foreground-secondary">
+          {pill}
+        </span>
+      )}
     </div>
   );
 }
@@ -96,9 +146,18 @@ function RunView({ progress, todayIso, readOnly }: { progress: Iron12Progress; t
   const spare = IRON12_WEEKS - IRON12_NEEDED - missed;
 
   const title = status === "completed" ? "Iron 12 complete" : "Iron 12";
-  const aside =
+  const pill =
     status === "upcoming" ? "Starts soon" : status === "completed" ? `${banked} weeks` : `Week ${currentWeek} of ${IRON12_WEEKS}`;
-  const bankedLine = `${banked} of ${IRON12_NEEDED} weeks banked.`;
+  const subtitle =
+    status === "upcoming"
+      ? `Week 1 starts ${shortDate(run.startedOn)}`
+      : `${banked} of ${IRON12_NEEDED} weeks banked`;
+  const spareLine =
+    spare > 0
+      ? `You can miss ${spare} more ${spare === 1 ? "week" : "weeks"}.`
+      : thisWeek?.countedOn
+        ? "Every week counts from here."
+        : "No weeks to spare: this one counts.";
 
   async function share() {
     setSharing(true);
@@ -117,18 +176,36 @@ function RunView({ progress, todayIso, readOnly }: { progress: Iron12Progress; t
   }
 
   return (
-    <Card padding="md" className="flex flex-col gap-3">
-      <Header title={title} aside={aside} />
+    <Card padding="md" className="flex flex-col gap-4">
+      <Header title={title} subtitle={subtitle} pill={pill} />
       <WeekGrid weeks={weeks} />
-      <p className="text-sm text-foreground-secondary">
-        {status === "upcoming" && `Week 1 starts ${shortDate(run.startedOn)}. Train ${target} ${target === 1 ? "day" : "days"} a week; rest days are part of it.`}
-        {status === "active" &&
-          thisWeek &&
-          (thisWeek.countedOn
-            ? `${bankedLine} This week is in. ${spare > 0 ? `You can miss ${spare} more ${spare === 1 ? "week" : "weeks"}.` : "Every week counts from here."}`
-            : `${bankedLine} This week: ${thisWeek.activeDays} / ${target} days. ${spare > 0 ? `You can miss ${spare} more ${spare === 1 ? "week" : "weeks"}.` : "No weeks to spare: this one counts."}`)}
-        {status === "completed" && `${banked} weeks banked. That's the habit, built.`}
-      </p>
+      {status === "active" && thisWeek && (
+        <div className="flex flex-col gap-1.5 rounded-xl bg-white/[0.03] p-3">
+          <div className="flex items-baseline justify-between gap-3 text-sm">
+            <span className={cn("font-semibold", thisWeek.countedOn && "text-brand")}>
+              {thisWeek.countedOn ? "This week is banked" : "This week"}
+            </span>
+            <span className="text-xs tabular-nums text-foreground-secondary">
+              {Math.min(thisWeek.activeDays, target)} / {target} days
+            </span>
+          </div>
+          <ProgressBar
+            value={thisWeek.activeDays}
+            max={target}
+            size="md"
+            aria-label={`This week: ${thisWeek.activeDays} of ${target} days`}
+          />
+          <p className="text-[11px] text-foreground-secondary">{spareLine}</p>
+        </div>
+      )}
+      {status === "upcoming" && (
+        <p className="text-sm text-foreground-secondary">
+          Train {target} {target === 1 ? "day" : "days"} a week. Rest days are part of it.
+        </p>
+      )}
+      {status === "completed" && (
+        <p className="text-sm text-foreground-secondary">{banked} weeks banked. That&apos;s the habit, built.</p>
+      )}
       {!readOnly && (
         <div className="flex flex-wrap items-center gap-2">
           {(status === "completed" || (status === "active" && lastBanked)) && (
@@ -185,17 +262,21 @@ export function Iron12Card({ ledger, todayIso, readOnly = false }: Iron12CardPro
   const target = iron12Target(ledger.profile.trainingDaysPerWeek);
   const ended = progress && ["out", "ended"].includes(progress.status);
 
+  const startsThisWeek = start <= todayIso;
+
   return (
-    <Card padding="md" className="flex flex-col gap-3">
-      <Header title="Iron 12" aside={`${IRON12_WEEKS} weeks`} />
+    <Card padding="md" className="flex flex-col gap-4">
+      <Header
+        title="Iron 12"
+        subtitle={`${target} ${target === 1 ? "day" : "days"} a week · ${startsThisWeek ? "starts this week" : `starts ${shortDate(start)}`}`}
+      />
+      <InviteGrid />
       <p className="text-sm text-foreground-secondary">
-        {ended
-          ? `Last run: ${progress!.banked} of ${IRON12_NEEDED} weeks. Every run makes the next one easier. `
-          : ""}
-        Hit your weekly goal ({target} {target === 1 ? "day" : "days"}) in {IRON12_NEEDED} of the next {IRON12_WEEKS} weeks.
-        Rest days are part of the plan, and two weeks can slip.
+        {ended ? `Last run: ${progress!.banked} of ${IRON12_NEEDED} weeks. Every run makes the next one easier. ` : ""}
+        Rest days are part of the plan. Friends see your weeks.
+        {startsThisWeek && " Days you've trained since Monday count."}
       </p>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-2">
         <Button size="sm" onClick={() => joinIron12(start)}>
           {ended ? "Start again" : "Join Iron 12"}
         </Button>
@@ -203,9 +284,6 @@ export function Iron12Card({ ledger, todayIso, readOnly = false }: Iron12CardPro
           Not now
         </Button>
       </div>
-      <p className="text-xs text-foreground-secondary">
-        {start === todayIso || start < todayIso ? "Week 1 is this week; days you've trained since Monday count." : `Week 1 starts ${shortDate(start)}.`}
-      </p>
     </Card>
   );
 }
