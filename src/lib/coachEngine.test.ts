@@ -42,6 +42,23 @@ function coachFor(
 
 const ids = (recommendations: { id: string }[]) => recommendations.map((entry) => entry.id);
 
+describe("week pacing", () => {
+  const thursday = addDaysIso(START, 10);
+  const lastWeek = trainingBlock(START, 1, [0, 2, 4]);
+
+  it("doesn't promise a goal that no longer fits in the week", () => {
+    const ledger = makeLedger({ sessions: lastWeek, profile: { ...baseProfile, trainingDaysPerWeek: 6 } });
+    const found = ids(coachFor(ledger, thursday));
+    expect(found).toContain("week-pacing-short");
+    expect(found).not.toContain("week-pacing-tight");
+  });
+
+  it("warns when every day left needs a session", () => {
+    const ledger = makeLedger({ sessions: lastWeek, profile: { ...baseProfile, trainingDaysPerWeek: 4 } });
+    expect(ids(coachFor(ledger, thursday))).toContain("week-pacing-tight");
+  });
+});
+
 describe("generateCoachRecommendations", () => {
   it("leads a brand-new athlete to their first workout", () => {
     const [lead] = coachFor(makeLedger(), START);

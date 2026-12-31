@@ -17,54 +17,75 @@ export interface TrainingLoadCardProps {
   load: TrainingLoad;
   /** Compact = the Insights summary that links to the full screen. */
   href?: string;
+  /** Off where a section label above already names the card. */
+  titled?: boolean;
   className?: string;
 }
 
+/** 0 t, 4.2 t, 18 t: one decimal only while it still means something. */
+function tonnes(kg: number): string {
+  const t = kg / 1000;
+  if (t === 0) return "0 t";
+  return `${t < 10 ? t.toFixed(1) : Math.round(t)} t`;
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col gap-1 rounded-xl bg-surface-elevated/60 px-2 py-3">
+      <dt className="whitespace-nowrap text-[11px] leading-none text-foreground-secondary">{label}</dt>
+      <dd className="font-display text-base font-bold leading-tight tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
 /** This week's training stress against the athlete's own baseline. */
-export function TrainingLoadCard({ load, href, className }: TrainingLoadCardProps) {
+export function TrainingLoadCard({ load, href, titled = true, className }: TrainingLoadCardProps) {
+  // Nothing lifted in five weeks: a row of zeros adds nothing to the headline.
+  const hasNumbers = load.weekVolumeKg > 0 || (load.baselineWeeklyVolumeKg ?? 0) > 0;
+  const badge = (
+    <span
+      className={cn(
+        "shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold",
+        statusTone[load.status],
+      )}
+    >
+      {loadStatusLabels[load.status]}
+    </span>
+  );
+
   const body = (
     <>
-      {/* Narrow screens with large text: the badge drops below the title, whole. */}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/[0.06] text-foreground">
-            <Activity size={iconSize.sm} aria-hidden />
-          </span>
-          <h3 className="whitespace-nowrap text-sm font-bold">Training load</h3>
+      {titled ? (
+        // Narrow screens with large text: the badge drops below the title, whole.
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/[0.06] text-foreground">
+              <Activity size={iconSize.sm} aria-hidden />
+            </span>
+            <h3 className="whitespace-nowrap text-sm font-bold">Training load</h3>
+          </div>
+          {badge}
         </div>
-        <span
-          className={cn(
-            "shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold",
-            statusTone[load.status],
-          )}
-        >
-          {loadStatusLabels[load.status]}
-        </span>
+      ) : (
+        <div className="flex">{badge}</div>
+      )}
+      <div className="flex flex-col gap-1">
+        <p className="font-semibold leading-snug">{load.headline}</p>
+        <p className="text-sm text-foreground-secondary">{load.advice}</p>
       </div>
-      <p className="text-sm">{load.headline}</p>
-      <p className="text-sm text-foreground-secondary">{load.advice}</p>
-      <dl className="grid grid-cols-3 gap-2 text-center">
-        <div className="flex flex-col justify-between gap-1 rounded-xl bg-surface-elevated/60 p-2.5">
-          <dt className="text-[11px] leading-tight text-foreground-secondary">This week</dt>
-          <dd className="font-display text-base font-bold tabular-nums">
-            {(load.weekVolumeKg / 1000).toFixed(1)} t
-          </dd>
-        </div>
-        <div className="flex flex-col justify-between gap-1 rounded-xl bg-surface-elevated/60 p-2.5">
-          <dt className="text-[11px] leading-tight text-foreground-secondary">4-wk avg</dt>
-          <dd className="font-display text-base font-bold tabular-nums">
-            {load.baselineWeeklyVolumeKg !== null
-              ? `${(load.baselineWeeklyVolumeKg / 1000).toFixed(1)} t`
-              : "—"}
-          </dd>
-        </div>
-        <div className="flex flex-col justify-between gap-1 rounded-xl bg-surface-elevated/60 p-2.5">
-          <dt className="text-[11px] leading-tight text-foreground-secondary">Days in a row</dt>
-          <dd className="font-display text-base font-bold tabular-nums">
-            {load.consecutiveTrainingDays}
-          </dd>
-        </div>
-      </dl>
+      {hasNumbers && (
+        <dl className="grid grid-cols-3 gap-2 text-center">
+          <Stat label="This week" value={tonnes(load.weekVolumeKg)} />
+          <Stat
+            label="4-wk avg"
+            value={load.baselineWeeklyVolumeKg !== null ? tonnes(load.baselineWeeklyVolumeKg) : "—"}
+          />
+          <Stat
+            label="In a row"
+            value={`${load.consecutiveTrainingDays} ${load.consecutiveTrainingDays === 1 ? "day" : "days"}`}
+          />
+        </dl>
+      )}
     </>
   );
 

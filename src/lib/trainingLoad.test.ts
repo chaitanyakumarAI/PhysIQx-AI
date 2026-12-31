@@ -14,6 +14,19 @@ describe("computeTrainingLoad", () => {
     expect(load.headline).toContain("14 of 28");
   });
 
+  it("names a break instead of a finished baseline with nothing in it", () => {
+    const sessions = trainingBlock(START, 1, [0, 2]);
+    const away = computeTrainingLoad(sessions, addDaysIso(START, 60));
+    expect(away.status).toBe("baseline");
+    expect(away.headline).toMatch(/no lifting/i);
+
+    const back = computeTrainingLoad(
+      [...sessions, makeSession(addDaysIso(START, 59))],
+      addDaysIso(START, 60),
+    );
+    expect(back.headline).toMatch(/after a break/i);
+  });
+
   it("calls a steady routine balanced", () => {
     const today = addDaysIso(START, 41);
     const load = computeTrainingLoad(trainingBlock(START, 6, [0, 2, 4]), today);

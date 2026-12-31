@@ -56,3 +56,47 @@ shows and then refuses to sign in.
 - [x] 5 Settings page
 - [x] 6 Google sign-in button (waiting on the owner steps above)
 - [x] 7 APK size explained
+
+---
+
+# Round 2 (31 December 2026)
+
+The owner sent five phone screenshots after the first round went live.
+
+## Reported by the owner
+
+| # | What they saw | Cause | Plan |
+|---|---|---|---|
+| 1 | Insights still looks messy (Training load, Strength standards) | **Training load** said "Building your baseline — 28 of 28 days logged" above three zeros: it counts days since the first workout, not days logged, so after a five-week break it claims a finished baseline with nothing in it. "Days in a row" wrapped. **Strength standards** repeated its section label, cut "Bench Press" to "Bench Pr…" to fit the ratio, left large holes in unlogged tiles, and gave an "Overall" tier from one lift. | Honest copy for a break ("No lifting logged in the last five weeks"), no row of zeros when there's nothing to compare, "In a row: 0 days". Strength tiles all get the same three rows (name, number, tier); the ratio moves under the number; unlogged lifts are dashed placeholders; "Overall" says how many lifts it comes from. |
+| 2 | The app zooms | The viewport allowed pinch zoom | `maximum-scale=1, user-scalable=no`, plus `touch-action: manipulation` for double-tap zoom. Live since `3eb0200`. |
+| 3 | Quests, monthly stamp and Iron 12 on Home look cheap | Plain text rows with thin bars, a truncated stamp title, a text-only Iron 12 invite | Redesign (needs approval, see the plan). |
+| 4 | "Also today" looks cheap | Coach tips render as a plain list | Redesign with Home's new card style (needs approval). Logic bugs found there are fixed now: "6 sessions left, 4 days to go… on target" promised the impossible, and the quests card said "3 days left" on the same day the tip said "4 days to go". |
+| 5 | Notifications need a better design and better logic | **Nothing ever adds a notification for a real athlete.** The rules in `lib/notifications.ts` are never called and the store's `addNotification` has no callers, so the bell is always "all caught up". Only sample-data mode shows four fixed examples, which also make physiology claims ("Systemic recovery is green"). Dismiss only shows on mouse hover, so phones can't dismiss. | New inbox built from what actually happened, offline, from the local data (plan below), and a redesigned sheet. |
+
+Also fixed after round 1: Google's sign-in button followed the visitor's network language (Dutch over a VPN) and sat in a white box on the dark page (`3e869e4`).
+
+## Plan
+
+**A. Fixes (done, waiting to be pushed):** items 1 and 4's logic, as in the table.
+
+**B. Pilot (for approval):** the quests card on Home in the new style. Each quest gets its own icon tile and progress, done quests turn green with their XP, the full stamp name shows, and the XP at stake is visible. Once approved, the same style goes to:
+
+**C. Iron 12 and "Also today":** the Iron 12 invite shows the 12-week grid it promises instead of a paragraph. Tips become compact cards with a label ("Progression", "Weekly goal") and one clear action.
+
+**D. Notifications:**
+
+- *Logic.* Build the inbox from events in the athlete's own data, each with a stable id and the time it happened, so read and dismissed stay put:
+  - Training: a workout in progress, today's planned workout still open in the evening (training days only), and weekly-goal pacing (once a week, not daily).
+  - Progress: new personal records, quests and clean sweeps, stamps, Iron 12 weeks banked, and streak milestones.
+  - Social: friend requests, cheers, and friends' Iron 12 news (from the friends inbox).
+  - Housekeeping: keep 30 days. The existing Settings switches control each group; drop the switch that controls nothing ("AI coach"). Sample-data mode uses the same rules on the sample athlete, with no fixed messages.
+- *Design.* A taller sheet with a grab handle and items grouped Today / This week / Earlier. Each row is fully tappable, with a tinted icon, a title, one line of text and the time. Dismiss is visible on touch. The tabs become All, Progress, Social, and only appear when there's something to filter. The empty state says what will appear.
+- *Not in this round:* phone push notifications outside the app (they need a push service; ask first).
+
+## Status (round 2)
+
+- [x] 1 Insights: Training load and Strength standards
+- [x] 2 No zoom (live)
+- [ ] 3 Quests, stamp, Iron 12 (pilot first)
+- [ ] 4 "Also today" design (logic fixed)
+- [ ] 5 Notifications

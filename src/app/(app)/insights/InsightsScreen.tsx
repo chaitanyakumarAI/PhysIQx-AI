@@ -119,7 +119,7 @@ export function InsightsScreen() {
 
         <m.div variants={fadeInUp}>
           <Section title="Training load">
-            <TrainingLoadCard load={athlete.load} href="/insights/recovery" />
+            <TrainingLoadCard load={athlete.load} href="/insights/recovery" titled={false} />
           </Section>
         </m.div>
 

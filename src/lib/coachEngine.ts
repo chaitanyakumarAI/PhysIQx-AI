@@ -248,12 +248,27 @@ const weekPacing: Rule = (context) => {
   const remaining = target - trainedThisWeek;
   if (remaining <= 0) return null;
   const daysLeft = 7 - weekdayIndex(todayIso);
-  if (remaining >= daysLeft) {
+  if (remaining > daysLeft) {
+    // The goal can't be met any more; promising "on target" would be a lie.
+    return {
+      id: "week-pacing-short",
+      tone: "info",
+      title: `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left this week`,
+      body: `${target} sessions won't fit now, but every one you get in still counts toward your score.`,
+      action: startAction(context),
+      priority: 60,
+      stance: "train",
+    };
+  }
+  if (remaining === daysLeft) {
     return {
       id: "week-pacing-tight",
       tone: "caution",
       title: `${remaining} ${remaining === 1 ? "session" : "sessions"} left, ${daysLeft} ${daysLeft === 1 ? "day" : "days"} to go`,
-      body: "Train today to close out the week on target.",
+      body:
+        daysLeft === 1
+          ? "Train today to close out the week on target."
+          : "Every day left needs a session to close out the week on target.",
       action: startAction(context),
       priority: 64,
       stance: "train",

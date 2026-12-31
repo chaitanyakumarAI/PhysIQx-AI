@@ -111,11 +111,24 @@ export function computeTrainingLoad(
   if (status !== "baseline" && hardSessionsLast7Days >= 3) status = ESCALATION[status];
 
   const ratioText = loadRatio !== null ? `${loadRatio.toFixed(1)}×` : "";
+  // Four weeks have passed but there's nothing in them to compare against:
+  // the athlete took a break, which "day 28 of 28" would hide.
+  const baselineCopy: [string, string] = !baselineReady
+    ? [
+        `Building your baseline: day ${historyDays} of ${BASELINE_DAYS}.`,
+        "Load comparisons unlock after four weeks of training.",
+      ]
+    : weekVolumeKg > 0
+      ? [
+          "Your first lifting week after a break.",
+          "Comparisons come back once there are four weeks to measure against.",
+        ]
+      : [
+          "No lifting logged in the last five weeks.",
+          "Your next workout restarts the comparison.",
+        ];
   const copy: Record<LoadStatus, [string, string]> = {
-    baseline: [
-      `Building your baseline — ${Math.min(historyDays, BASELINE_DAYS)} of ${BASELINE_DAYS} days logged.`,
-      "Load comparisons unlock after four weeks of training.",
-    ],
+    baseline: baselineCopy,
     fresh: [
       `Lighter than usual — ${ratioText} your 4-week average.`,
       "You're well rested: a good day to push a top set.",
