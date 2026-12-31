@@ -52,6 +52,10 @@ export const viewport: Viewport = {
   themeColor: "#0a0d0b",
   width: "device-width",
   initialScale: 1,
+  // An app, not a page: no pinch or double-tap zoom. Text still follows the
+  // phone's font-size setting, which the layouts are checked against.
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export default function RootLayout({

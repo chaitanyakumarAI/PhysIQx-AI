@@ -137,6 +137,8 @@
        no blue flash on every tap (focus rings still show for keyboards). */
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
+    /* No double-tap zoom (Safari ignores the viewport's user-scalable). */
+    touch-action: manipulation;
   }
 
   /* A long press on a control shouldn't select its label. */
