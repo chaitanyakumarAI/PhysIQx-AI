@@ -7,6 +7,8 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { SettingsPageHeader } from "@/features/profile/components/SettingsPageHeader";
 import { useProfileStore } from "@/store/profileStore";
 import { DEFAULT_NOTIFICATION_PREFERENCES, NOTIFICATION_SWITCHES } from "@/lib/notifications";
+import { syncPushPreferences } from "@/lib/push/webPush";
+import { PhonePushCard } from "@/features/notifications/components/PhonePushCard";
 
 interface NotificationPref {
   id: string;
@@ -54,10 +56,26 @@ export function NotificationsContent() {
   }, []);
 
   const activePrefs = mounted && storePrefs ? storePrefs : DEFAULT_NOTIFICATION_PREFERENCES;
+  const isOn = (id: string) => activePrefs[id] ?? DEFAULT_NOTIFICATION_PREFERENCES[id] ?? false;
+  // What the phone (lock screen) gets: the same two switches as the inbox.
+  const pushPreferences = {
+    reminders: isOn(NOTIFICATION_SWITCHES.reminders),
+    friends: isOn(NOTIFICATION_SWITCHES.friends),
+  };
+
+  function toggle(id: string, checked: boolean) {
+    updateStorePrefs({ [id]: checked });
+    if (id === NOTIFICATION_SWITCHES.reminders || id === NOTIFICATION_SWITCHES.friends) {
+      void syncPushPreferences({ ...pushPreferences, [id === NOTIFICATION_SWITCHES.reminders ? "reminders" : "friends"]: checked }).catch(
+        () => undefined,
+      );
+    }
+  }
 
   return (
     <PageContainer>
       <SettingsPageHeader title="Notifications" />
+      {mounted && <PhonePushCard preferences={pushPreferences} />}
       <Card padding="none" className="divide-y divide-border/60">
         {prefs.map((pref) => (
           <div key={pref.id} className="flex items-center gap-4 p-4">
@@ -66,8 +84,8 @@ export function NotificationsContent() {
               <p className="text-sm text-foreground-secondary">{pref.description}</p>
             </div>
             <Switch
-              checked={activePrefs[pref.id] ?? DEFAULT_NOTIFICATION_PREFERENCES[pref.id] ?? false}
-              onChange={(checked) => updateStorePrefs({ [pref.id]: checked })}
+              checked={isOn(pref.id)}
+              onChange={(checked) => toggle(pref.id, checked)}
               label={pref.label}
             />
           </div>

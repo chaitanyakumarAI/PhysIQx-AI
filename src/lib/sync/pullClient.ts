@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { MEDIA_BUCKET } from "@/features/profile/lib/mediaRecord";
+import { turnOffPush } from "@/lib/push/webPush";
 import { createClient } from "@/lib/supabase/client";
 import { useCardioStore } from "@/store/cardioStore";
 import { downloadMedia } from "@/lib/media/cloudMedia";
@@ -338,6 +339,8 @@ export async function prepareSignOut(): Promise<number> {
  * signs in here.
  */
 export async function signOutAndClear(): Promise<void> {
+  // This phone stops getting the account's lock-screen notifications.
+  await turnOffPush().catch(() => undefined);
   await createClient().auth.signOut();
   await clearLocalData();
   setDeviceOwner(null);

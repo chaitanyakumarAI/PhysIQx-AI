@@ -9,7 +9,9 @@
 // v8: a first launch with no account goes from /home to /login, so /login is
 // pre-cached (offline it still offers "Continue as guest"), and so is the
 // new Settings page.
-const CACHE_NAME = "physiqx-cache-v8";
+// v9: lock-screen notifications (Web Push, see lib/push/webPush.ts): the
+// push and notificationclick handlers at the end of this file.
+const CACHE_NAME = "physiqx-cache-v9";
 
 const OFFLINE_FALLBACK = "/home";
 
@@ -164,4 +166,46 @@ self.addEventListener("fetch", (event) => {
   // Everything else — RSC payloads, the manifest, JSON — follows the server
   // while online, so a deploy takes effect immediately.
   event.respondWith(networkFirst(request, false));
+});
+
+// --- Lock-screen notifications ------------------------------------------------
+// Payload from the send-push Edge Function: { title, body, url, tag }.
+
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = { body: event.data ? event.data.text() : "" };
+  }
+  const title = payload.title || "PhysIQx";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: payload.body || "",
+      icon: "/icon-192.png",
+      badge: "/notification-badge.png",
+      tag: payload.tag || undefined,
+      renotify: Boolean(payload.tag),
+      data: { url: typeof payload.url === "string" && payload.url.startsWith("/") ? payload.url : "/home" },
+    }),
+  );
+});
+
+// A tap opens the screen it's about: an open PhysIQx window goes there,
+// otherwise the app opens on it.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/home", self.location.origin).href;
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
+      if (open) {
+        await open.focus();
+        if ("navigate" in open) await open.navigate(target);
+        return;
+      }
+      await self.clients.openWindow(target);
+    })(),
+  );
 });
